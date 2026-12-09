@@ -29,14 +29,17 @@ jobs:
             - name: Run tests
               run: |
                   set -o pipefail
-                  pytest -ra | tee pytest-output.txt
+                  pytest -v -ra --color=no | tee pytest-output.txt
 
             - name: Publish test summary
+              if: always()
               run: |
-                  echo "### Pytest Results" >> "\$GITHUB_STEP_SUMMARY"
-                  echo '```text' >> "\$GITHUB_STEP_SUMMARY"
-                  cat pytest-output.txt >> "\$GITHUB_STEP_SUMMARY"
-                  echo '```' >> "$GITHUB_STEP_SUMMARY"
+                  {
+                      echo "### Job Summary: Pytest Results"
+                      echo '```text'
+                      cat pytest-output.txt
+                      echo '```'
+                  } >> "$GITHUB_STEP_SUMMARY"
 
     pypi-publish:
         name: Build and publish to PyPI
