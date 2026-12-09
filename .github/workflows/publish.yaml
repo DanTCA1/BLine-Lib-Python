@@ -12,12 +12,12 @@ jobs:
         runs-on: ubuntu-latest
         steps:
             - name: Checkout repository
-              uses: actions/checkout@v4
+              uses: actions/checkout@v6
               with:
                   fetch-depth: 0
 
             - name: Set up Python
-              uses: actions/setup-python@v5
+              uses: actions/setup-python@v7
               with:
                   python-version: "3.x"
 
@@ -27,7 +27,16 @@ jobs:
                   pip install -e ".[test]"
 
             - name: Run tests
-              run: pytest
+              run: |
+                  set -o pipefail
+                  pytest -ra | tee pytest-output.txt
+
+            - name: Publish test summary
+              run: |
+                  echo "### Pytest Results" >> "\$GITHUB_STEP_SUMMARY"
+                  echo '```text' >> "\$GITHUB_STEP_SUMMARY"
+                  cat pytest-output.txt >> "\$GITHUB_STEP_SUMMARY"
+                  echo '```' >> "$GITHUB_STEP_SUMMARY"
 
     pypi-publish:
         name: Build and publish to PyPI
@@ -42,12 +51,12 @@ jobs:
 
         steps:
             - name: Checkout repository
-              uses: actions/checkout@v4
+              uses: actions/checkout@v6
               with:
                   fetch-depth: 0
 
             - name: Set up Python
-              uses: actions/setup-python@v5
+              uses: actions/setup-python@v7
               with:
                   python-version: "3.x"
 
