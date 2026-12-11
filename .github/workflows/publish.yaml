@@ -41,15 +41,15 @@ jobs:
               if: always()
               run: |
                 {
-                    if [ "\${{ steps.install-deps.outcome }}" == "failure" ]; then
-                        echo "### Job Summary: Dependency Installation Error"
-                        echo '```text'
-                        cat pip-output.txt
-                        echo '```'
-                    elif [ -s pytest-output.txt ]; then
+                    if [ -f pytest-output.txt ]; then
                         echo "### Job Summary: Pytest Results"
                         echo '```text'
                         cat pytest-output.txt
+                        echo '```'
+                    elif [ -s pip-output.txt ]; then
+                        echo "### Job Summary: Dependency Installation Error"
+                        echo '```text'
+                        cat pip-output.txt
                         echo '```'
                     else
                         echo "### Job Summary: Error"
