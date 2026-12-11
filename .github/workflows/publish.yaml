@@ -2,6 +2,8 @@ name: Test and Publish to PyPI
 
 on:
     push:
+        tags-ignore:
+        - '**'
     pull_request:
     release:
         types: [published]
