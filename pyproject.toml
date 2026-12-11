@@ -7,7 +7,15 @@ name = "BLine-Lib"
 dynamic = ["version"]
 description = "Python port of the BLine library for FRC"
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.10, <=3.15"
+
+dependencies = [
+    "robotpy>=2027.0.0,<2028.0.0",
+    
+    "robotpy-commands-v2>=2027.0.0,<2028.0.0",
+    
+    "robotpy-commands-v3>=2027.0.0,<2028.0.0",
+]
 
 [project.optional-dependencies]
 test = [
