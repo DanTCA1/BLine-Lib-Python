@@ -1,9 +1,9 @@
 name: Test and Publish to PyPI
 
 on:
-  push:
-    branches:
-      - '**'
+    push:
+        branches:
+        - '**'
     pull_request:
     release:
         types: [published]
@@ -24,24 +24,38 @@ jobs:
                   python-version: "3.x"
 
             - name: Install package and test dependencies
+              id: install-deps
               run: |
+                set -o pipefail
+                {
                   python -m pip install --upgrade pip
                   pip install -e ".[test]"
+                } 2>&1 | tee pip-output.txt
 
             - name: Run tests
               run: |
-                  set -o pipefail
-                  pytest -v -ra --color=no | tee pytest-output.txt
+                set -o pipefail
+                pytest -v -ra --color=no | tee pytest-output.txt
 
             - name: Publish test summary
               if: always()
               run: |
-                  {
-                      echo "### Job Summary: Pytest Results"
-                      echo '```text'
-                      cat pytest-output.txt
-                      echo '```'
-                  } >> "$GITHUB_STEP_SUMMARY"
+                {
+                    if [ "\${{ steps.install-deps.outcome }}" == "failure" ]; then
+                        echo "### Job Summary: Dependency Installation Error"
+                        echo '```text'
+                        cat pip-output.txt
+                        echo '```'
+                    elif [ -s pytest-output.txt ]; then
+                        echo "### Job Summary: Pytest Results"
+                        echo '```text'
+                        cat pytest-output.txt
+                        echo '```'
+                    else
+                        echo "### Job Summary: Error"
+                        echo "Tests did not run or produced no output."
+                    fi
+                } >> "$GITHUB_STEP_SUMMARY"
 
     pypi-publish:
         name: Build and publish to PyPI
