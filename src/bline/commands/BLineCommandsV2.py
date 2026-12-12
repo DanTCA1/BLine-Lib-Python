@@ -51,7 +51,7 @@ def either(
     Returns:
         a marker-safe conditional command
     """
-    return cmd.either(proxy(onTrue), proxy(onFalse), selector)
+    return cmd.either(_proxy(onTrue), _proxy(onFalse), selector)
 
 def select(
     commands: dict[Hashable, Command],
@@ -72,7 +72,7 @@ def select(
     Returns:
         a marker-safe select command
     """
-    return cmd.select(proxyMap(commands), selector)
+    return cmd.select(_proxyMap(commands), selector)
 
 def defer(
     supplier: Callable[[], Command],
@@ -137,7 +137,7 @@ def sequence(
     Returns:
         a marker-safe sequential command group
     """
-    return cmd.sequence(*proxyAll(list(commands)))
+    return cmd.sequence(*_proxyAll(list(commands)))
 
 def repeating_sequence(
     *commands: Command
@@ -157,7 +157,7 @@ def repeating_sequence(
     Returns:
         a marker-safe repeating sequential command group
     """
-    return cmd.repeating_sequence(*proxyAll(list(commands)))
+    return cmd.repeating_sequence(*_proxyAll(list(commands)))
 
 def parallel(
     *commands: Command
@@ -176,7 +176,7 @@ def parallel(
     Returns:
         a marker-safe parallel command group
     """
-    return cmd.parallel(*proxyAll(list(commands)))
+    return cmd.parallel(*_proxyAll(list(commands)))
 
 def race(
     *commands: Command
@@ -196,7 +196,7 @@ def race(
     Returns:
         a marker-safe parallel race group
     """
-    return cmd.race(*proxyAll(list(commands)))
+    return cmd.race(*_proxyAll(list(commands)))
 
 def deadline(
     deadline: Command,
@@ -218,26 +218,26 @@ def deadline(
     Returns:
         a marker-safe parallel deadline group
     """
-    return cmd.deadline(proxy(deadline), *proxyAll(list(commands)))
+    return cmd.deadline(_proxy(deadline), *_proxyAll(list(commands)))
 
 
 # Helper methods
-def proxy(
+def _proxy(
     command: Command
 ) -> Command:
     if not isinstance(command, Command):
         raise TypeError(f"Expected a Command, got {command!r}")
     return command.as_proxy()
 
-def proxyAll(
+def _proxyAll(
     commands: list[Command]
 ) -> list[Command]:
     if not isinstance(commands, list):
         raise TypeError(f"Expected a list of commands, got {commands!r}")
     
-    return [proxy(command) for command in commands]
+    return [_proxy(command) for command in commands]
 
-def proxyMap(
+def _proxyMap(
     commands: dict[Hashable, Command]
 ) -> dict[Hashable, Command]:
     if not isinstance(commands, dict):
@@ -245,5 +245,5 @@ def proxyMap(
     
     proxiedCommands: dict[Hashable, Command] = {}
     for key, command in commands.items():
-        proxiedCommands[key] = proxy(command)
+        proxiedCommands[key] = _proxy(command)
     return proxiedCommands
