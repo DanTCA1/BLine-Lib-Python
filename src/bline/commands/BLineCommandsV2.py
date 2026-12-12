@@ -96,7 +96,7 @@ def defer(
     if not callable(supplier):
         raise TypeError(f"Expected a callable returning a Command, got {supplier!r}")
     
-    return DeferredCommand(lambda: None if (command := supplier()) is None else command.as_proxy(), *requirements)
+    return DeferredCommand(lambda: cmd.none() if (command := supplier()) is None else command.as_proxy(), *requirements)
 
 def deferredProxy(
     supplier: Callable[[], Command]
@@ -118,7 +118,7 @@ def deferredProxy(
     if not callable(supplier):
         raise TypeError(f"Expected a callable returning a Command, got {supplier!r}")
     
-    return DeferredCommand(lambda: None if (command := supplier()) is None else command.as_proxy())
+    return DeferredCommand(lambda: cmd.none() if (command := supplier()) is None else command.as_proxy())
 
 def sequence(
     *commands: Command
