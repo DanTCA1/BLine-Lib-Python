@@ -23,5 +23,8 @@ test = [
 [tool.ruff.lint]
 ignore = ["N999"]
 
+# Remove when alpha period is finished and all classes are defined
+[tool.pyright]
+reportAttributeAccessIssue = false
 
 [tool.setuptools_scm]
