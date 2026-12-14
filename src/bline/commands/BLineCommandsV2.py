@@ -44,7 +44,7 @@ def either(
     inherit the proxied branch requirements; those requirements are claimed
     only when WPILib schedules the selected proxied command.
     
-    Params:
+    Args:
         onTrue: the command to run if the selector function returns true
         onFalse: the command to run if the selector function returns false
         selector: the selector function
@@ -66,7 +66,7 @@ def select(
     inherit the proxied branch requirements; those requirements are claimed
     only when WPILib schedules the selected proxied command.
 
-    Params:
+    Args:
         selector: the selector function
         commands: map of commands to select from
     Returns:
@@ -87,7 +87,7 @@ def defer(
     deferred command, matching WPILib's deferred-command contract. The supplied 
     command's own requirements are claimed only when WPILib schedules the proxied command.
 
-    Params:
+    Args:
         supplier: supplies the command to proxy and run when initialized
         requirements: requirements for the returned deferred command
     Returns:
@@ -110,7 +110,7 @@ def deferredProxy(
     The returned deferred proxy has no requirements; the supplied
     command's own requirements are claimed only when WPILib schedules the proxied command.
 
-    Params:
+    Args:
         command: the command to defer
     Returns:
         a marker-safe deferred proxy command
@@ -132,7 +132,7 @@ def sequence(
     child requirements; those requirements are claimed only when WPILib schedules
     each proxied command.
 
-    Params:
+    Args:
         commands: the commands to run in sequence
     Returns:
         a marker-safe sequential command group
@@ -152,7 +152,7 @@ def repeating_sequence(
     child requirements; those requirements are claimed only when WPILib schedules
     each proxied command.
 
-    Params:
+    Args:
         commands: commands to run in sequence repeatedly
     Returns:
         a marker-safe repeating sequential command group
@@ -171,7 +171,7 @@ def parallel(
     child requirements; those requirements are claimed only when WPILib schedules
     each proxied command.
 
-    Params:
+    Args:
         commands: commands to run in parallel
     Returns:
         a marker-safe parallel command group
@@ -191,7 +191,7 @@ def race(
     child requirements; those requirements are claimed only when WPILib schedules
     each proxied command.
 
-    Params:
+    Args:
         commands: commands to run until the first command finishes
     Returns:
         a marker-safe parallel race group
@@ -212,7 +212,7 @@ def deadline(
     child requirements; those requirements are claimed only when WPILib schedules
     each proxied command.
 
-    Params:
+    Args:
         deadline: the command that ends the group when it finishes
         commands: other commands to run with the deadline
     Returns:
