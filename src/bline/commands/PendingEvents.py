@@ -1,11 +1,12 @@
 from collections.abc import Callable
 from dataclasses import dataclass
 from logging import Logger, getLogger
-from typing import Final
+from typing import Final, final
 
 from bline.following import FollowerSession
-
-
+    
+    
+@final
 class PendingEvents:
     """Scheduler-thread queue: dispatch occurs outside the path coroutine, so events have independent lifetimes.
     
@@ -22,6 +23,7 @@ class PendingEvents:
         self._pending = []
         self._clearGeneration = 0
     
+    @final
     class Execution(FollowerSession.EventRun):
         """Pointer of sorts to the outer PendingEvents instance, which is used to enqueue and cancel events.
         

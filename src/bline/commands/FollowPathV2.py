@@ -1,6 +1,6 @@
 import enum
 from collections.abc import Callable
-from typing import Final
+from typing import Final, final
 
 from commands2 import Command, CommandScheduler, Subsystem
 from telemetry import TelemetryTable
@@ -11,6 +11,7 @@ from bline.following import DriveType, FollowerSession
 from bline.path import DriveDirection, Path
 
 
+@final
 class FollowPathV2(Command):
     """Point-to-point following through WPILib Commands v2.
 
@@ -186,6 +187,7 @@ class FollowPathV2(Command):
         """
         FollowerSession.setTimestampSupplier(supplier)
         
+    @final
     class Builder:
         """Stable robot configuration, shared by the independently configured commands it builds."""
         _drive: Final[Subsystem]
