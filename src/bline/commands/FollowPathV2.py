@@ -1,6 +1,3 @@
-
-
-
 import enum
 from collections.abc import Callable
 from typing import Final
@@ -34,7 +31,7 @@ class FollowPathV2(Command):
         
         # All events must be separate and continue running when the path following ends
         sub = Subsystem()
-        sub.periodic = lambda: events.dispatch()
+        sub.__setattr__("periodic", lambda: events.dispatch())
         CommandScheduler.get_instance().register_subsystem(sub)
         
         return events
