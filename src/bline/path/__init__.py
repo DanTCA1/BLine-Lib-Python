@@ -3,15 +3,41 @@
 from .drive_direction import DriveDirection
 from .handoff_mode import HandoffMode
 from .json_path_codec import JsonPathCodec
-from .path import Path
+from .path import (
+    DefaultGlobalConstraints,
+    EventTrigger,
+    Path,
+    PathConstraints,
+    PathElement,
+    PathElementConstraint,
+    RangedConstraint,
+    RotationTarget,
+    RotationTargetConstraint,
+    TranslationTarget,
+    TranslationTargetConstraint,
+    Waypoint,
+    WaypointConstraint,
+)
 from .prepared_path import PreparedPath
 from .project_defaults import ProjectDefaults
 
 __all__ = [
+    "DefaultGlobalConstraints",
     "DriveDirection",
+    "EventTrigger",
     "HandoffMode",
     "JsonPathCodec",
     "Path",
+    "PathConstraints",
+    "PathElement",
+    "PathElementConstraint",
     "PreparedPath",
-    "ProjectDefaults"
+    "ProjectDefaults",
+    "RangedConstraint",
+    "RotationTarget",
+    "RotationTargetConstraint",
+    "TranslationTarget",
+    "TranslationTargetConstraint",
+    "Waypoint",
+    "WaypointConstraint"
 ]
