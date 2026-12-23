@@ -145,11 +145,11 @@ class FollowerSession:
         Follower.setTranslationListLoggingConsumer(consumer)
     
     @classmethod
-    def setDoubleLoggingConsumer(
+    def setFloatLoggingConsumer(
         cls,
         consumer: Callable[[tuple[str, float]], None]
     ) -> None:
-        Follower.setDoubleLoggingConsumer(consumer)
+        Follower.setFloatLoggingConsumer(consumer)
     
     @classmethod
     def setBooleanLoggingConsumer(

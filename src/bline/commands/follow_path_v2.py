@@ -158,20 +158,20 @@ class FollowPathV2(Command):
         FollowerSession.setBooleanLoggingConsumer(consumer)
     
     @classmethod
-    def setDoubleLoggingConsumer(
+    def setFloatLoggingConsumer(
         cls,
         consumer: Callable[[tuple[str, float]], None]
     ) -> None:
         """
         Sets the consumer for logging numeric values during path following.
         
-        The consumer receives pairs of (key, Double) for various metrics such as remaining
+        The consumer receives pairs of (key, Float) for various metrics such as remaining
         distance, controller outputs, and target indices.
 
         Args:
-            consumer: The consumer to receive double logging data, or null to disable
+            consumer: The consumer to receive float logging data, or null to disable
         """
-        FollowerSession.setDoubleLoggingConsumer(consumer)
+        FollowerSession.setFloatLoggingConsumer(consumer)
     
     @classmethod
     def _setTimestampSupplier(
