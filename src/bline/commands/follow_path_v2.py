@@ -103,7 +103,7 @@ class FollowPathV2(Command):
         """
         if behavior == None:
             raise ValueError("Rotation override behavior must not be null")
-        FollowerSession.overrideRotation(supplier, behavior)
+        FollowerSession.overrideRotation(supplier, FollowerSession.RotationOverrideBehavior[behavior.name])
         
     @classmethod
     def clearRotationOverride(cls) -> None:
@@ -355,7 +355,7 @@ class FollowPathV2(Command):
     
     def withTankDriveDirection(
         self,
-        supplier: Callable[[], DriveDirection]
+        direction: DriveDirection
     ) -> "FollowPathV2":
         """
         Overrides this command's saved path direction. Without an override, each execution uses
@@ -366,13 +366,13 @@ class FollowPathV2(Command):
         pose reset or events; a saved tank-specific direction is simply ignored by those followers.
 
         Args:
-            supplier: forward or backward travel
+            direction: forward or backward travel
             
         Returns:
             this command for chaining
         """
         
-        self._follower.withTankDriveDirection(supplier)
+        self._follower.withTankDriveDirection(direction)
         return self
     
     def getCurrentRotationElementIndex(self) -> int:
