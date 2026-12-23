@@ -206,7 +206,7 @@ class FollowPathV2(Command):
             translation: PIDController,
             rotation: PIDController,
             crossTrack: PIDController
-        ):
+        ) -> None:
             """
             Args:
                 driveType: drivetrain model required by this robot
@@ -301,7 +301,7 @@ class FollowPathV2(Command):
         self,
         drive: Subsystem,
         follower: FollowerSession
-    ):
+    ) -> None:
         """
         Internal method that should only ever be called by the Builder. 
         Use `FollowPathV2.Builder.build()` to create a command.

@@ -63,7 +63,7 @@ class FollowerSession:
         config: Config,
         flip: Callable[[], bool],
         events: Callable[[], EventRun]
-    ):
+    ) -> None:
         self._follower = Follower(path, config, flip, events)
     
     def withTelemetry(self, table: TelemetryTable) -> Self:
