@@ -35,7 +35,7 @@ class HolonomicController:
         atHeading: bool,
         overrideActive: bool,
         bypassRotation: bool
-    ):
+    ) -> ChassisVelocities:
         self._command = HolonomicRateLimiter.limit(
             ChassisVelocities(vx, vy, omega),
             self._command,
