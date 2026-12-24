@@ -1,5 +1,5 @@
 from dataclasses import dataclass
-from typing import Final, final
+from typing import Final, cast, final
 
 from wpimath import Pose2d, Translation2d
 
@@ -37,7 +37,7 @@ class TranslationProgress:
     @dataclass(frozen=True)
     class CrossTrack:
         closestPoint: Translation2d
-        errorMeter: float
+        errorMeters: float
         leftNormal: Translation2d
     
     _elements: Final[list[tuple[PathElement, PreparedPath.MotionConstraint]]]
@@ -62,15 +62,7 @@ class TranslationProgress:
     
     def advance(self, pose: Pose2d) -> None:
         while (not self.isLast()):
-            temp: PathElement = self._elements[self._index][0]
-            
-            # Required for type checker, should never be reached.
-            if not isinstance(temp, TranslationTarget):
-                raise TypeError(
-                    "Element retrieved from elements list was not a TranslationTarget"
-                )
-            
-            target: TranslationTarget = temp
+            target: TranslationTarget = cast(TranslationTarget, self._elements[self._index][0])
             segment: TranslationProgress.Segment = self.segment(pose)
             distance: float = pose.translation().distance(target.translation())
             handoff: float | None = target.intermediateHandoffRadiusMeters()
@@ -99,7 +91,7 @@ class TranslationProgress:
     
     def segment(self, pose: Pose2d) -> Segment:
         start: Translation2d = self._translation(self._previous(self._index - 1))
-        end: Translation2d = self._target()
+        end: Translation2d = self.target()
         length: float = start.distance(end)
         return self.Segment(
             start,
@@ -131,7 +123,7 @@ class TranslationProgress:
         """
         
         start: Translation2d = self._translation(self._previous(self._index - 1))
-        delta: Translation2d = self._target() - start
+        delta: Translation2d = self.target() - start
         length: float = delta.norm()
         if length < self._SEGMENT_LENGTH_EPSILON_METERS:
             return self.CrossTrack(start, 0.0, Translation2d())
@@ -159,14 +151,8 @@ class TranslationProgress:
         if start.distance(end) < self._SEGMENT_LENGTH_EPSILON_METERS:
             return True
         
-        temp: PathElement = self._elements[eventIndex][0]
-        # Required for type checker, should never be reached.
-        if not isinstance(temp, EventTrigger):
-            raise TypeError(
-                "Element retrieved from elements list was not a EventTrigger"
-            )
+        event: EventTrigger = cast(EventTrigger, self._elements[eventIndex][0])
         
-        event: EventTrigger = temp
         return self._project(start, end, pose.translation()) >= event.t_ratio()
     
     def _next(self, start: int) -> int:
@@ -182,18 +168,10 @@ class TranslationProgress:
         return -1
     
     def _translation(self, index: int) -> Translation2d:
-        temp: PathElement = self._elements[index][0]
-        # Required for type checker, should never be reached.
-        if not isinstance(temp, TranslationTarget):
-            raise TypeError(
-                "Element retrieved from elements list was not a TranslationTarget"
-            )
-        
-        translationTarget: TranslationTarget = temp
         return(
             self._origin
             if index < 0
-            else translationTarget.translation()
+            else cast(TranslationTarget, self._elements[index][0]).translation()
         )
     
     @classmethod

@@ -18,7 +18,7 @@ class TranslationGuidance:
 
     @dataclass
     class Result:
-        vc: float
+        vx: float
         vy: float
         rawSpeed: float
         clampedSpeed: float
@@ -40,8 +40,8 @@ class TranslationGuidance:
     def reset(self, toleranceMeters: float) -> None:
         self._distance.reset()
         self._crossTrack.reset()
-        self._distance.setTolerance(toleranceMeters)
-        self._crossTrack.setTolerance(toleranceMeters)
+        self._distance.set_tolerance(toleranceMeters)
+        self._crossTrack.set_tolerance(toleranceMeters)
     
     def calculate(
         self,
@@ -70,11 +70,11 @@ class TranslationGuidance:
         )
         # CTE is intentionally not clamped here. The final vector goes through the chassis limiter.
         # Correct toward the line along the segment normal, independent of that target bearing.
-        normal: Translation2d = track.leftNormal()
+        normal: Translation2d = track.leftNormal
         correction: float = (
             0 
-            if normal.get_norm() == 0 
-            else -self._crossTrack.calculate(track.errorMeters(), 0.0)
+            if normal.norm() == 0 
+            else -self._crossTrack.calculate(track.errorMeters, 0.0)
         )
         vx: float = speed * math.cos(bearing) - correction * normal.x
         vy: float = speed * math.sin(bearing) - correction * normal.y

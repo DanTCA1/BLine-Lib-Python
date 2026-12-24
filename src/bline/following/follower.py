@@ -2,7 +2,7 @@ import enum
 import math
 from collections.abc import Callable
 from logging import Logger, getLogger
-from typing import Final, Self, final
+from typing import Final, Self, cast, final
 
 import wpimath
 from telemetry import TelemetryTable
@@ -51,7 +51,7 @@ class Follower:
     _NO_ACTIVE_ROTATION_INDEX: Final[int] = -1
     
     # Defaults to FPGA-backed time but is overridable in tests for deterministic simulation.
-    _timestampSupplier: Callable[[], float] = lambda: Timer.get_timestamp()
+    _timestampSupplier: staticmethod[[], float] = staticmethod(lambda: Timer.get_timestamp())
     
     _poseLoggingConsumer: Callable[[tuple[str, Pose2d]], None] = lambda _: None
     _translationListLoggingConsumer: Callable[[tuple[str, list[Translation2d]]], None] = lambda _: None
@@ -62,7 +62,7 @@ class Follower:
     _events: Final[Callable[[], FollowerSession.EventRun]]
     _eventExecution: FollowerSession.EventRun
     
-    _rotationOverrideSupplier: Callable[[], float] | None = None
+    _rotationOverrideSupplier: staticmethod[[], float] | None = None
     _rotationOverrideBehavior: RotationOverrideBehavior = RotationOverrideBehavior.BYPASS_CONSTRAINTS
     
     def _logFloat(self, name: str, value: float) -> None:
@@ -102,7 +102,7 @@ class Follower:
             raise ValueError("Rotation override behavior must not be null")
         
         cls._rotationOverrideBehavior = behavior
-        cls._rotationOverrideSupplier = supplier
+        cls._rotationOverrideSupplier = staticmethod(supplier)
     
     @classmethod
     def clearRotationOverride(cls) -> None:
@@ -113,7 +113,7 @@ class Follower:
     _rotationController: Final[PIDController]
     
     def _configureControllers(self) -> None:
-        self._rotationController.set_tolerance(math.radians(self.endRotationTolerance))
+        self._rotationController.set_tolerance(math.radians(self._endRotationTolerance))
         self._rotationController.enable_continuous_input(-math.pi, math.pi)
     
     @classmethod
@@ -149,7 +149,7 @@ class Follower:
         cls,
         supplier: Callable[[], float] | None
     ) -> None:
-        cls._timestampSupplier = supplier or (lambda: Timer.get_timestamp())
+        cls._timestampSupplier = staticmethod(supplier or (lambda: Timer.get_timestamp()))
 
     _sourcePath: Final[Path]
     _initialized: bool
@@ -168,11 +168,11 @@ class Follower:
     _translationProgress: TranslationProgress
     _eventTriggerElementIndex: int = 0
 
-    _holonomicController: HolonomicController
+    _holonomicController: HolonomicController | None
     _lastTimestamp: float = 0
     _pathInitStartPose: Pose2d = Pose2d()
     _rotationProgress: RotationProgress
-    _tankController: TankController
+    _tankController: TankController | None
     _tankFinalHeading: float | None = None
     _rollingEnd: bool
     _rollingHandoff: bool
@@ -216,7 +216,7 @@ class Follower:
         # Extra python stuff for mutable defaults
         self._pathElementsWithConstraints = []
         self._robotTranslations = []
-        self._firedEventTriggerCount = set()
+        self._firedEventTriggerIndices = set()
     
     def withTankDriveDirection(
         self,
@@ -303,11 +303,11 @@ class Follower:
         self._holonomicController = (
             None
             if self._driveType == DriveType.TANK 
-            else HolonomicController(initialMeasured, self._pathInitStartPose.rotation)
+            else HolonomicController(initialMeasured, self._pathInitStartPose.rotation())
         )
         self._tankController = (
             TankController(initialMeasured)
-            if self.self._driveType == DriveType.TANK
+            if self._driveType == DriveType.TANK
             else None
         )
         self._translationProgress = TranslationProgress(
@@ -327,7 +327,7 @@ class Follower:
         self._logCounter = 0
         
         pathTranslations: list[Translation2d] = [
-            element.translation() 
+            element.translation()
             for element, _ 
             in self._pathElementsWithConstraints
             if isinstance(element, TranslationTarget)
@@ -391,11 +391,11 @@ class Follower:
         )
         self._logFloat(
             "FollowPath/currentSegmentLengthMeters",
-            currentSegment.length()
+            currentSegment.segmentLength
         )
         self._logFloat(
             "FollowPath/currentSegmentProgress",
-            currentSegment.segmentProgress()
+            currentSegment.segmentProgress
         )
         self._logFloat(
             "FollowPath/currentSegmentDegenerate",
@@ -412,8 +412,8 @@ class Follower:
             )
         )
         self._rotationElementIndex = (
-            rotationSample.activeIndex()
-            if rotationSample.activeIndex() >= 0
+            rotationSample.activeIndex
+            if rotationSample.activeIndex >= 0
             else self._NO_ACTIVE_ROTATION_INDEX
         )
         
@@ -425,15 +425,15 @@ class Follower:
             )
         self._logBoolean(
             "FollowPath/rotationHasActiveTarget",
-            rotationSample.activeIndex() >= 0
+            rotationSample.activeIndex >= 0
         )
         self._logFloat(
             "FollowPath/rotationPreviousElementIndex",
-            rotationSample.previousIndex()
+            rotationSample.previousIndex
         )
         self._logFloat(
             "FollowPath/segmentProgress",
-            rotationSample.intervalProgress()
+            rotationSample.intervalProgress
         )
         
         # Events retain their translation-segment progress and authored ordering.
@@ -454,13 +454,18 @@ class Follower:
             if self._driveType == DriveType.TANK:
                 # A tank retains its body-frame forward speed and turn rate. Reprojecting
                 # the previous field vector at a newer heading would introduce lateral motion.
-                command: TankRateLimiter.Velocity = self._tankController.commandedVelocity()
+                command: TankRateLimiter.Velocity = (
+                    cast(TankController, self._tankController).commandedVelocity()
+                )
                 self._robotRelativeSpeedsConsumer(
-                    ChassisVelocities(command.forward(), 0, command.omega())
+                    ChassisVelocities(command.forward, 0, command.omega)
                 )
             else:
                 self._robotRelativeSpeedsConsumer(
-                    self._holonomicController.robotRelativeCommand(currentPose.rotation())
+                    cast(
+                        HolonomicController,
+                        self._holonomicController
+                    ).robotRelativeCommand(currentPose.rotation())
                 )
             return
         
@@ -480,27 +485,27 @@ class Follower:
                 self._rollingEnd or remainingDistance > self._endTranslationTolerance
             )
         )
-        vx: float = requested.vx()
-        vy: float = requested.vy()
+        vx: float = requested.vx
+        vy: float = requested.vy
         self._logPose(
             "FollowPath/closestPoint",
-            Pose2d(crossTrack.closestPoint(), currentPose.rotation())
+            Pose2d(crossTrack.closestPoint, currentPose.rotation())
         )
         self._logFloat(
             "FollowPath/crossTrackError",
-            crossTrack.errorMeters()
+            crossTrack.errorMeters
         )
         self._logFloat(
             "FollowPath/rawTranslationControllerOutput",
-            requested.rawSpeed()
+            requested.rawSpeed
         )
         self._logFloat(
             "FollowPath/clampedTranslationControllerOutput",
-            requested.clampedSpeed()
+            requested.clampedSpeed
         )
         self._logFloat(
             "FollowPath/translationControllerOutput",
-            requested.speed()
+            requested.speed
         )
         self._logFloat(
             "FollowPath/minTranslationVelocityMetersPerSec",
@@ -512,11 +517,11 @@ class Follower:
         )
         self._logBoolean(
             "FollowPath/translationMinimumApplied",
-            requested.minimumApplied()
+            requested.minimumApplied
         )
         self._logFloat(
             "FollowPath/crossTrackControllerOutput",
-            requested.crossTrackOutput()
+            requested.crossTrackOutput
         )
         
         # Final settling is deliberately separate from intermediate geometric interpolation.
@@ -526,15 +531,15 @@ class Follower:
         targetRotationRad: float = (
             self._rotationProgress.finalHeadingRadians()
             if finalPositionReached
-            else rotationSample.headingRadians()
+            else rotationSample.headingRadians
         )
         
         constraintIndex: int = (
             self._rotationProgress.finalElementIndex()
             if finalPositionReached
             else (
-                rotationSample.activeIndex()
-                if self.rotationSample.activeIndex() >= 0
+                rotationSample.activeIndex
+                if rotationSample.activeIndex >= 0
                 else -1
             )
         )
@@ -552,7 +557,10 @@ class Follower:
             self._rotationProgress.finalHeadingRadians()
             if finalPositionReached
             else (
-                self._pathElementsWithConstraints[constraintIndex][0].rotation().radians()
+                cast(
+                    PathElement,
+                    self._pathElementsWithConstraints[constraintIndex][0]
+                ).rotation().radians()
                 if constraintIndex >= 0
                 else targetRotationRad
             )
@@ -566,7 +574,7 @@ class Follower:
                 self._rotationProgress.targetPose(constraintIndex)
             )
         
-        tankTarget: TankController.Target = None
+        tankTarget: TankController.Target | None = None
         if self._driveType == DriveType.TANK:
             norm: float = math.hypot(vx, vy)
             scale: float = (
@@ -574,7 +582,7 @@ class Follower:
                 if norm > translationConstraint.maxVelocityMetersPerSec()
                 else 1.0
             )
-            tankTarget = self._tankController.target(
+            tankTarget = cast(TankController, self._tankController).target(
                 vx * scale,
                 vy * scale,
                 currentPose,
@@ -583,13 +591,13 @@ class Follower:
                 math.radians(self._endRotationTolerance),
                 self._direction
             )
-            targetRotationRad = tankTarget.heading()
+            targetRotationRad = tankTarget.heading
             self._currentRotationTargetRad = Rotation2d(targetRotationRad)
         
         targetRotationRad = wpimath.angle_modulus(targetRotationRad)
         rotationPidOutput: float = (
             0
-            if tankTarget is not None and not tankTarget.steer()
+            if tankTarget is not None and not tankTarget.steer
             else self._rotationController.calculate(
                 currentPose.rotation().radians(),
                 targetRotationRad
@@ -615,7 +623,7 @@ class Follower:
         rotationMinimumApplied: bool = abs(omega) > abs(clampedOmega) + 1e-9
         
         if (
-            (tankTarget is not None and not tankTarget.steer())
+            (tankTarget is not None and not tankTarget.steer)
             or (
                 self._driveType != DriveType.TANK
                 and finalPositionReached
@@ -650,6 +658,7 @@ class Follower:
         
         targetSpeeds: ChassisVelocities
         if tankTarget is not None:
+            self._tankController = cast(TankController, self._tankController)
             limited: TankRateLimiter.Result = self._tankController.limit(
                 tankTarget,
                 omega,
@@ -665,19 +674,19 @@ class Follower:
             outputOmega: float = (
                 rotationOverrideOmegaRadPerSec
                 if rotationOverrideBypassesConstraints
-                else limited.velocity().omega()
+                else limited.velocity.omega
             )
             
             if (
                 finalPositionReached 
                 and not rotationOverrideActive 
-                and not tankTarget.steer()
+                and not tankTarget.steer
             ): 
                 outputOmega = 0
             
             self._tankController.overrideOmega(outputOmega)
             robotRelative: ChassisVelocities = ChassisVelocities(
-                limited.velocity().forward(),
+                limited.velocity.forward,
                 0,
                 outputOmega
             )
@@ -685,6 +694,10 @@ class Follower:
             targetSpeeds = robotRelative.to_field_relative(currentPose.rotation())
             
         else:
+            self._holonomicController = cast(
+                HolonomicController,
+                self._holonomicController
+            )
             targetSpeeds = self._holonomicController.limit(
                 vx,
                 vy,
@@ -702,7 +715,7 @@ class Follower:
             )
         
         if self._logCounter % 3 == 0:
-            self._robotTranslations.add(currentPose.translation())
+            self._robotTranslations.append(currentPose.translation())
             
             # Limit memory usage by keeping only the most recent points
             if len(self._robotTranslations) > 300:
@@ -909,7 +922,7 @@ class Follower:
         if self._eventExecution is not None:
             self._eventExecution.cancel()
     
-    def failExecution(self, message: str) -> None:
+    def _failExecution(self, message: str) -> None:
         self._logger.warning("FollowPath: %s", message)
         self._initialized = False
         self._cancelPendingEvents()

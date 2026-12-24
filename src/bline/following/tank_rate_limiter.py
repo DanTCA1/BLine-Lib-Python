@@ -368,7 +368,7 @@ def _candidate(
     centre: float = -current.forward * omega ** 2 * dt / qa
     radius: float = math.sqrt(discriminant) / qa
     low = max(low, centre - radius)
-    high = math.min(high, centre + radius)
+    high = min(high, centre + radius)
     if low > high:
         return None
     

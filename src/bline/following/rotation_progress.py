@@ -74,7 +74,7 @@ class RotationProgress:
     _segmentIndex: int
     _acceptedS: float
     _join: _Join
-    _tailHeading: float
+    _tailHeading: float | None
     
     def __init__(
         self,
@@ -125,7 +125,7 @@ class RotationProgress:
         self._frames.sort(key=lambda frame: frame.s)
         unwrapped: float = self._initialHeading
         for i, frame in enumerate(self._frames):
-            unwrapped += wpimath.angleModulus(frame.theta - unwrapped)
+            unwrapped += wpimath.angle_modulus(frame.theta - unwrapped)
             self._frames[i] = self._Frame(
                 frame.elementIndex,
                 frame.s,

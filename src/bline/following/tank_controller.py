@@ -80,21 +80,21 @@ class TankController:
         # continues through the angular limiter. Sensor settling is not a prerequisite.
         if target.stopTranslation:
             self._command = TankRateLimiter.Velocity(0, self._command.omega)
-        result: TankRateLimiter.Result = TankRateLimiter.limit(
+        result: TankRateLimiter.Result = TankRateLimiter._limit(
             self._command,
             TankRateLimiter.Velocity(target.forward, omega),
             limits,
             dt,
             direction
         )
-        self._command = result.velocity()
+        self._command = result.velocity
         return result
     
     def stop(self) -> None:
         self._command = TankRateLimiter.Velocity(0, 0)
     
     def overrideOmega(self, omega: float) -> None:
-        self._command = TankRateLimiter.Velocity(self._command.forward(), omega)
+        self._command = TankRateLimiter.Velocity(self._command.forward, omega)
     
     def commandedVelocity(self) -> TankRateLimiter.Velocity:
         return self._command
