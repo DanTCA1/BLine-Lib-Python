@@ -86,9 +86,9 @@ def limit(
                 desiredSpeeds.omega
             )
         
-        desiredSpeeds.omega = math.max(
+        desiredSpeeds.omega = max(
             -maxAngularVelocityRadiansPerSec,
-            math.min(
+            min(
                 maxAngularVelocityRadiansPerSec,
                 desiredSpeeds.omega
             )
@@ -102,9 +102,9 @@ def limit(
         desiredSpeeds.vy - lastSpeeds.vy
     ) / dt
     
-    obtainableAcceleration: float = math.max(
+    obtainableAcceleration: float = max(
         0,
-        math.min(
+        min(
             maxTranslationalAccelerationMetersPerSec2,
             desiredAcceleration
         )
@@ -117,9 +117,9 @@ def limit(
     
     desiredOmegaAcceleration: float = (desiredSpeeds.omega - lastSpeeds.omega) / dt
     
-    obtainableOmegaAcceleration: float = math.max(
+    obtainableOmegaAcceleration: float = max(
         -maxAngularAccelerationRadiansPerSec2,
-        math.min(
+        min(
             maxAngularAccelerationRadiansPerSec2,
             desiredOmegaAcceleration
         )
