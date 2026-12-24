@@ -15,6 +15,7 @@ from wpimath import (
     Translation2d,
 )
 
+from bline._utils import clamp
 from bline.following import (
     DriveType,
     FollowerSession,
@@ -600,7 +601,7 @@ class Follower:
         rawOmega: float = rotationPidOutput
         maxOmegaRadPerSec: float = math.radians(rotationConstraint.maxVelocityDegPerSec())
         minOmegaRadPerSec: float = math.radians(rotationConstraint.minVelocityDegPerSec())
-        clampedOmega: float = max(-maxOmegaRadPerSec, min(maxOmegaRadPerSec, rawOmega))
+        clampedOmega: float = clamp(rawOmega, -maxOmegaRadPerSec, maxOmegaRadPerSec)
         shouldApplyRotationMinimum: bool = (
             abs(rotationErrorRad) > math.radians(self._endRotationTolerance)
         )

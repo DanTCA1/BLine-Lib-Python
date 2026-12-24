@@ -27,6 +27,8 @@ import math
 
 from wpimath import ChassisVelocities
 
+from bline._utils import clamp
+
 
 def limit(
     desiredSpeeds: ChassisVelocities,
@@ -86,12 +88,10 @@ def limit(
                 desiredSpeeds.omega
             )
         
-        desiredSpeeds.omega = max(
+        desiredSpeeds.omega = clamp(
+            desiredSpeeds.omega,
             -maxAngularVelocityRadiansPerSec,
-            min(
-                maxAngularVelocityRadiansPerSec,
-                desiredSpeeds.omega
-            )
+            maxAngularVelocityRadiansPerSec
         )
     
     if dt <= 0:
@@ -102,12 +102,10 @@ def limit(
         desiredSpeeds.vy - lastSpeeds.vy
     ) / dt
     
-    obtainableAcceleration: float = max(
+    obtainableAcceleration: float = clamp(
+        desiredAcceleration,
         0,
-        min(
-            maxTranslationalAccelerationMetersPerSec2,
-            desiredAcceleration
-        )
+        maxTranslationalAccelerationMetersPerSec2,
     )
     
     theta: float = math.atan2(
@@ -117,12 +115,10 @@ def limit(
     
     desiredOmegaAcceleration: float = (desiredSpeeds.omega - lastSpeeds.omega) / dt
     
-    obtainableOmegaAcceleration: float = max(
+    obtainableOmegaAcceleration: float = clamp(
+        desiredOmegaAcceleration,
         -maxAngularAccelerationRadiansPerSec2,
-        min(
-            maxAngularAccelerationRadiansPerSec2,
-            desiredOmegaAcceleration
-        )
+        maxAngularAccelerationRadiansPerSec2
     )
     
     return ChassisVelocities(
