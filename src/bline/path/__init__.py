@@ -1,8 +1,8 @@
 # Lets you import classes using `from bline.<folder> import <class>` instead of `from bline.<folder>.<class> import <class>`
 
+from . import json_path_codec as JsonPathCodec
 from .drive_direction import DriveDirection
 from .handoff_mode import HandoffMode
-from .json_path_codec import JsonPathCodec
 from .path import (
     DefaultGlobalConstraints,
     EventTrigger,
