@@ -5,8 +5,10 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "BLine-Lib"
 dynamic = ["version"]
-description = "Python port of the BLine library for FRC"
+description = "Official Python port of the Java BLine-Lib point-to-point path planning library for FIRST Robotics Competition."
 readme = "README.md"
+license = "BSD-3-Clause"
+license-files = ["LICENSE"]
 requires-python = ">=3.12, <3.16"
 
 dependencies = [
@@ -14,6 +16,11 @@ dependencies = [
     
     "robotpy-commands-v2>=2027.0.0a0,<2028.0.0"
 ]
+
+[project.urls]
+Homepage = "https://github.com/DanTCA1/BLine-Lib-Python"
+Repository = "https://github.com/DanTCA1/BLine-Lib-Python"
+"Original Java Library" = "https://github.com/edanliahovetsky/BLine-Lib"
 
 [project.optional-dependencies]
 test = [

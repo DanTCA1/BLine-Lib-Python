@@ -1,8 +1,9 @@
 """
 Utility class for flipping positions/rotations to the other side of the field.
 
-This is a port of the FlippingUtil class from Pathplanner (Java).
-The file can be found at: https://github.com/mjansen4857/pathplanner/blob/main/pathplannerlib/src/main/java/com/pathplanner/lib/util/FlippingUtil.java
+This is a port of the FlippingUtil class from Pathplanner (Java),
+licensed under the MIT License (Copyright (c) mjansen4857 / PathPlanner contributors).
+Original source: https://github.com/mjansen4857/pathplanner/blob/main/pathplannerlib/src/main/java/com/pathplanner/lib/util/FlippingUtil.java
 """
 
 import enum
