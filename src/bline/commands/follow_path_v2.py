@@ -414,7 +414,7 @@ class FollowPathV2(Command):
             raise
     
     def is_finished(self) -> bool:
-        return self._follower.is_finished()
+        return self._follower.isFinished()
     
     def end(self, interrupted: bool) -> None:
         self._follower.end(interrupted)

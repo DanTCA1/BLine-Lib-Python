@@ -64,8 +64,8 @@ class TranslationProgress:
         while (not self.isLast()):
             target: TranslationTarget = cast(TranslationTarget, self._elements[self._index][0])
             segment: TranslationProgress.Segment = self.segment(pose)
-            distance: float = pose.translation().distance(target.translation())
-            handoff: float | None = target.intermediateHandoffRadiusMeters()
+            distance: float = pose.translation().distance(target.translation)
+            handoff: float | None = target.intermediateHandoffRadiusMeters
             
             if handoff is None:
                 raise ValueError("Intermediate handoff radius was None for a TranslationTarget")
@@ -75,13 +75,13 @@ class TranslationProgress:
                 if segment.isDegenerate() 
                 else clamp(1 - handoff / segment.segmentLength, 0.0, 1.0)
             )
-            if target.handoffMode() is None:
+            if target.handoffMode is None:
                 raise ValueError("Handoff mode was None for a TranslationTarget")
             reached: bool = (
                 segment.isDegenerate()
                 or distance <= handoff
                 or (
-                    target.handoffMode() == HandoffMode.PROGRESS
+                    target.handoffMode == HandoffMode.PROGRESS
                     and segment.segmentProgress >= threshold
                 )
             )
@@ -153,7 +153,7 @@ class TranslationProgress:
         
         event: EventTrigger = cast(EventTrigger, self._elements[eventIndex][0])
         
-        return self._project(start, end, pose.translation()) >= event.t_ratio()
+        return self._project(start, end, pose.translation()) >= event.tRatio
     
     def _next(self, start: int) -> int:
         for i in range(max(0, start), len(self._elements)):
@@ -171,7 +171,7 @@ class TranslationProgress:
         return(
             self._origin
             if index < 0
-            else cast(TranslationTarget, self._elements[index][0]).translation()
+            else cast(TranslationTarget, self._elements[index][0]).translation
         )
     
     @classmethod

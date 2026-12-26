@@ -327,14 +327,14 @@ class Follower:
         self._logCounter = 0
         
         pathTranslations: list[Translation2d] = [
-            element.translation()
+            element.translation
             for element, _ 
             in self._pathElementsWithConstraints
             if isinstance(element, TranslationTarget)
         ]
         self._logBoolean(
             "FollowPath/useTRatioBasedTranslationHandoffs",
-            prepared.handoffMode() == HandoffMode.PROGRESS
+            prepared.handoffMode == HandoffMode.PROGRESS
         )
         self._logTranslations(
             "FollowPath/pathTranslations",
@@ -510,11 +510,11 @@ class Follower:
         )
         self._logFloat(
             "FollowPath/minTranslationVelocityMetersPerSec",
-            translationConstraint.minVelocityMetersPerSec()
+            translationConstraint.minVelocityMetersPerSec
         )
         self._logFloat(
             "FollowPath/maxTranslationVelocityMetersPerSec",
-            translationConstraint.maxVelocityMetersPerSec()
+            translationConstraint.maxVelocityMetersPerSec
         )
         self._logBoolean(
             "FollowPath/translationMinimumApplied",
@@ -552,8 +552,8 @@ class Follower:
             )
             if constraintIndex >= 0
             else PreparedPath.RotationLimits(
-                self._executionDefaults.maxVelocityDegPerSec(),
-                self._executionDefaults.maxAccelerationDegPerSec2()
+                self._executionDefaults.maxVelocityDegPerSec,
+                self._executionDefaults.maxAccelerationDegPerSec2
             )
         )
         
@@ -561,11 +561,8 @@ class Follower:
             self._rotationProgress.finalHeadingRadians()
             if finalPositionReached
             else (
-                cast(
-                    PathElement,
-                    self._pathElementsWithConstraints[constraintIndex][0]
-                ).rotation().radians()
-                if constraintIndex >= 0
+                self._rotationProgress.finalHeadingRadians()
+                if finalPositionReached
                 else targetRotationRad
             )
         )
@@ -582,8 +579,8 @@ class Follower:
         if self._driveType == DriveType.TANK:
             norm: float = math.hypot(vx, vy)
             scale: float = (
-                translationConstraint.maxVelocityMetersPerSec() / norm
-                if norm > translationConstraint.maxVelocityMetersPerSec()
+                translationConstraint.maxVelocityMetersPerSec / norm
+                if norm > translationConstraint.maxVelocityMetersPerSec
                 else 1.0
             )
             tankTarget = cast(TankController, self._tankController).target(
@@ -611,8 +608,8 @@ class Follower:
             targetRotationRad - currentPose.rotation().radians()
         )
         rawOmega: float = rotationPidOutput
-        maxOmegaRadPerSec: float = math.radians(rotationConstraint.maxVelocityDegPerSec())
-        minOmegaRadPerSec: float = math.radians(rotationConstraint.minVelocityDegPerSec())
+        maxOmegaRadPerSec: float = math.radians(rotationConstraint.maxVelocityDegPerSec)
+        minOmegaRadPerSec: float = math.radians(rotationConstraint.minVelocityDegPerSec)
         clampedOmega: float = clamp(rawOmega, -maxOmegaRadPerSec, maxOmegaRadPerSec)
         shouldApplyRotationMinimum: bool = (
             abs(rotationErrorRad) > math.radians(self._endRotationTolerance)
@@ -667,9 +664,9 @@ class Follower:
                 tankTarget,
                 omega,
                 TankRateLimiter.Limits(
-                    translationConstraint.maxAccelerationMetersPerSec2(),
-                    math.radians(rotationConstraint.maxAccelerationDegPerSec2()),
-                    translationConstraint.maxVelocityMetersPerSec(),
+                    translationConstraint.maxAccelerationMetersPerSec2,
+                    math.radians(rotationConstraint.maxAccelerationDegPerSec2),
+                    translationConstraint.maxVelocityMetersPerSec,
                     maxOmegaRadPerSec
                 ),
                 dt,
@@ -784,11 +781,11 @@ class Follower:
         )
         self._logFloat(
             "FollowPath/minRotationVelocityDegPerSec",
-            rotationConstraint.minVelocityDegPerSec()
+            rotationConstraint.minVelocityDegPerSec
         )
         self._logFloat(
             "FollowPath/maxRotationVelocityDegPerSec",
-            rotationConstraint.maxVelocityDegPerSec()
+            rotationConstraint.maxVelocityDegPerSec
         )
         self._logBoolean(
             "FollowPath/rotationMinimumApplied",

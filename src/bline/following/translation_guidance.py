@@ -58,13 +58,13 @@ class TranslationGuidance:
         # so it cannot overwhelm that correction.
         clamped: float = clamp(
             raw,
-            -limits.maxVelocityMetersPerSec(),
-            limits.maxVelocityMetersPerSec()
+            -limits.maxVelocityMetersPerSec,
+            limits.maxVelocityMetersPerSec
         )
         speed: float = self.minimumMagnitude(
             clamped,
-            limits.minVelocityMetersPerSec(),
-            limits.maxVelocityMetersPerSec(),
+            limits.minVelocityMetersPerSec,
+            limits.maxVelocityMetersPerSec,
             remaining,
             applyMinimum
         )

@@ -40,10 +40,10 @@ class HolonomicController:
             ChassisVelocities(vx, vy, omega),
             self._command,
             dt,
-            translation.maxAccelerationMetersPerSec2(),
-            math.radians(rotation.maxAccelerationDegPerSec2()),
-            translation.maxVelocityMetersPerSec(),
-            math.radians(rotation.maxVelocityDegPerSec())
+            translation.maxAccelerationMetersPerSec2,
+            math.radians(rotation.maxAccelerationDegPerSec2),
+            translation.maxVelocityMetersPerSec,
+            math.radians(rotation.maxVelocityDegPerSec)
         )
         
         if atPosition:

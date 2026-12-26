@@ -92,16 +92,16 @@ class RotationProgress:
         for i, target in enumerate(elements):
             if not isinstance(target, TranslationTarget): continue
             
-            length: float = previous.distance(target.translation())
+            length: float = previous.distance(target.translation)
             self._segments.append(self._Segment(
                 i,
                 previous,
-                target.translation(),
+                target.translation,
                 s,
                 length
             ))
             s += length
-            previous = target.translation()
+            previous = target.translation
         
         for i, rotation in enumerate(elements):
             if not isinstance(rotation, RotationTarget): continue
@@ -115,9 +115,9 @@ class RotationProgress:
             if owning is not None:
                 self._frames.append(self._Frame(
                     i,
-                    owning.startS + clamp(rotation.t_ratio(), 0.0, 1.0) * owning.length,
-                    rotation.rotation().radians(),
-                    rotation.profiledRotation()
+                    owning.startS + clamp(rotation.tRatio, 0.0, 1.0) * owning.length,
+                    rotation.rotation.radians(),
+                    rotation.profiledRotation
                 ))
         
         # Equal-distance authored targets deliberately 

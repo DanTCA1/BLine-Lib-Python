@@ -93,7 +93,7 @@ class PreparedPath:
             path.mirrored = mirrored
         
         settings: ProjectDefaults = Path.currentProjectDefaults()
-        defaults: DefaultGlobalConstraints = settings.constraints()
+        defaults: DefaultGlobalConstraints = settings.constraints
         
         cls._positive(
             defaults.maxVelocityMetersPerSec, "Default maximum translation velocity"

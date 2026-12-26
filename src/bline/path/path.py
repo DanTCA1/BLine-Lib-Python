@@ -2041,7 +2041,7 @@ class Path:
                     self.getDefaultGlobalConstraints()
                 ).intermediateHandoffRadiusMeters
             
-            distanceToTarget: float = robotPose.getTranslation.distance(
+            distanceToTarget: float = robotPose.translation().distance(
                 itr.translation
             )
             

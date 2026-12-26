@@ -5,7 +5,7 @@ import math
 import sys
 from collections.abc import Callable
 from pathlib import Path as FilePath
-from typing import Final, overload
+from typing import Final, cast, overload
 
 import wpilib
 from wpimath import Rotation2d, Translation2d
@@ -113,7 +113,7 @@ def loadPath(
         
         jsonData: dict = _jsonDict(json.loads(fileContent), "path")
         config: ProjectDefaults = loadProjectDefaults(autosDir)
-        return _buildPathFromJson(jsonData, config.constraints(), config.handoffMode())
+        return _buildPathFromJson(jsonData, config.constraints, config.handoffMode)
     except (OSError, json.JSONDecodeError, RuntimeError) as e:
         raise RuntimeError(f"{pathFileName}: {e}") from e
 
@@ -174,7 +174,7 @@ def _buildPathFromJson(
     Returns:
         The constructed Path object
     """
-    elements: list[Path.PathElement] = _parsePathElements(jsonDict)
+    elements: list[PathElement] = _parsePathElements(jsonDict)
     constraints: PathConstraints = _parsePathConstraints(jsonDict)
     handoffMode: HandoffMode | None = _readHandoffMode(
         jsonDict.get("handoff_mode"),
@@ -205,8 +205,8 @@ def _buildPathFromJson(
         globalConstraints = _parseDefaultGlobalConstraints(globalsJson)
     elif globalConstraints is None:
         config: ProjectDefaults = loadProjectDefaults(projectRoot())
-        globalConstraints = config.constraints()
-        projectMode = config.handoffMode()
+        globalConstraints = config.constraints
+        projectMode = config.handoffMode
     
     # Only publish shared defaults after all
     # present fields have been parsed successfully.
@@ -341,7 +341,7 @@ def _readHandoffMode(value: jsonType | None, context: str) -> HandoffMode | None
         return None
     if isinstance(value, str):
         try:
-            return HandoffMode.valueOf(value.upper())
+            return HandoffMode[value.upper()]
         except ValueError:
             # report with the field context below
             pass
@@ -474,49 +474,49 @@ def _parseDefaultGlobalConstraints(jsonDict: dict) -> DefaultGlobalConstraints:
         constraintsJson,
         jsonDict,
         "default_max_velocity_meters_per_sec",
-        _FALLBACK_GLOBAL_CONSTRAINTS.getMaxVelocityMetersPerSec(),
+        _FALLBACK_GLOBAL_CONSTRAINTS.maxVelocityMetersPerSec,
         "max_velocity_meters_per_sec"
     )
     dMaxAccMps2: float = _readDoubleConstraintValue(
         constraintsJson,
         jsonDict,
         "default_max_acceleration_meters_per_sec2",
-        _FALLBACK_GLOBAL_CONSTRAINTS.getMaxAccelerationMetersPerSec2(),
+        _FALLBACK_GLOBAL_CONSTRAINTS.maxAccelerationMetersPerSec2,
         "max_acceleration_meters_per_sec2"
     )
     dMaxVelDeg: float = _readDoubleConstraintValue(
         constraintsJson,
         jsonDict,
         "default_max_velocity_deg_per_sec",
-        _FALLBACK_GLOBAL_CONSTRAINTS.getMaxVelocityDegPerSec(),
+        _FALLBACK_GLOBAL_CONSTRAINTS.maxVelocityDegPerSec,
         "max_velocity_deg_per_sec"
     )
     dMaxAccDeg2: float = _readDoubleConstraintValue(
         constraintsJson,
         jsonDict,
         "default_max_acceleration_deg_per_sec2",
-        _FALLBACK_GLOBAL_CONSTRAINTS.getMaxAccelerationDegPerSec2(),
+        _FALLBACK_GLOBAL_CONSTRAINTS.maxAccelerationDegPerSec2,
         "max_acceleration_deg_per_sec2"
     )
     endTransTol: float = _readDoubleConstraintValue(
         constraintsJson,
         jsonDict,
         "default_end_translation_tolerance_meters",
-        _FALLBACK_GLOBAL_CONSTRAINTS.getEndTranslationToleranceMeters(),
+        _FALLBACK_GLOBAL_CONSTRAINTS.endTranslationToleranceMeters,
         "end_translation_tolerance_meters"
     )
     endRotTolDeg: float = _readDoubleConstraintValue(
         constraintsJson,
         jsonDict,
         "default_end_rotation_tolerance_deg",
-        _FALLBACK_GLOBAL_CONSTRAINTS.getEndRotationToleranceDeg(),
+        _FALLBACK_GLOBAL_CONSTRAINTS.endRotationToleranceDeg,
         "end_rotation_tolerance_deg"
     )
     handoffRadius: float = _readDoubleConstraintValue(
         constraintsJson,
         jsonDict,
         "default_intermediate_handoff_radius_meters",
-        _FALLBACK_GLOBAL_CONSTRAINTS.getIntermediateHandoffRadiusMeters(),
+        _FALLBACK_GLOBAL_CONSTRAINTS.intermediateHandoffRadiusMeters,
         "intermediate_handoff_radius_meters"
     )
     
@@ -591,7 +591,7 @@ def loadGlobalConstraints(autosDir: FilePath) -> DefaultGlobalConstraints:
         RuntimeError if the config file cannot be read or parsed
     """
     
-    return loadProjectDefaults(autosDir).constraints()
+    return loadProjectDefaults(autosDir).constraints
 
 def loadProjectDefaults(autosDir: FilePath) -> ProjectDefaults:
     try:
