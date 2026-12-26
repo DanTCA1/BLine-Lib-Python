@@ -1033,11 +1033,13 @@ class Path:
     
     class _UNSET: ...
     
+    _DEFAULT = _UNSET()
+    
     def __init__(
         self,
         pathElements: list[PathElement],
         constraints: PathConstraints | None = None,
-        globalConstraints: DefaultGlobalConstraints | None | type[_UNSET] = _UNSET,
+        globalConstraints: DefaultGlobalConstraints | None | _UNSET = _DEFAULT,
         _mode: HandoffMode | None = None
     ) -> None:
         """Creates a new Path with the specified elements, along with 
@@ -1062,7 +1064,7 @@ class Path:
         if pathElements is None:
             raise TypeError("pathElements cannot be None")
         
-        if globalConstraints is self._UNSET:
+        if isinstance(globalConstraints, self._UNSET):
             globalConstraints = self._defaultState.constraints
         
         settings: ProjectDefaults = (
