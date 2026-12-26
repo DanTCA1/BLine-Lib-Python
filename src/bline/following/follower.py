@@ -469,7 +469,8 @@ class Follower:
                 )
             return
         
-        translationConstraint: PreparedPath.TranslationLimits = (
+        translationConstraint: PreparedPath.TranslationLimits = cast(
+            PreparedPath.TranslationLimits,
             self._pathElementsWithConstraints[self._translationProgress.index()][1]
         )
         crossTrack: TranslationProgress.CrossTrack = (
@@ -545,7 +546,10 @@ class Follower:
         )
         
         rotationConstraint: PreparedPath.RotationLimits = (
-            self._pathElementsWithConstraints[constraintIndex][1]
+            cast(
+                PreparedPath.RotationLimits,
+                self._pathElementsWithConstraints[constraintIndex][1]
+            )
             if constraintIndex >= 0
             else PreparedPath.RotationLimits(
                 self._executionDefaults.maxVelocityDegPerSec(),
