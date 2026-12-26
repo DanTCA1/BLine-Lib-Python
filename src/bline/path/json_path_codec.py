@@ -149,7 +149,7 @@ def loadPathFromJsonString(
     Returns:
         The loaded Path object
     
-    Throws:
+    Raises:
         RuntimeError if the JSON string cannot be parsed
     """
     
@@ -213,7 +213,7 @@ def _buildPathFromJson(
     path: Path = Path(
         elements,
         constraints,
-        globals,
+        globalConstraints,
         projectMode
     )
     if handoffMode is not None:
@@ -228,7 +228,7 @@ def _parsePathElements(jsonDict: dict) -> list[PathElement]:
     Supports three element types:
     
     - **translation:** A position target with optional handoff radius
-    - **rotation:** A holonomic rotation target with t_ratio and optional profiling
+    - **rotation:** A holonomic rotation target with tRatio and optional profiling
     - **waypoint:** Combined translation and rotation target
     
 
@@ -583,7 +583,7 @@ def loadGlobalConstraints(autosDir: FilePath) -> DefaultGlobalConstraints:
     Returns:
         DefaultGlobalConstraints loaded from the config file
         
-    Throws:
+    Raises:
         RuntimeError if the config file cannot be read or parsed
     """
     
