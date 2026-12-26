@@ -431,7 +431,9 @@ def _parsePathConstraints(jsonDict: dict) -> PathConstraints:
             "end_translation_tolerance_meters"
         )
     ):
-        constraints.setEndTranslationToleranceMeters(endTranslationTolerance)
+        constraints.setEndTranslationToleranceMeters(
+            cast(float, endTranslationTolerance)
+        )
     
     endRotationTolerance: jsonType | None = _lookupValueByKeys(
         constraintsJson,
@@ -445,7 +447,9 @@ def _parsePathConstraints(jsonDict: dict) -> PathConstraints:
             "end_rotation_tolerance_deg"
         )
     ):
-        constraints.setEndRotationToleranceDeg(endRotationTolerance)
+        constraints.setEndRotationToleranceDeg(
+            cast(float, endRotationTolerance)
+        )
     
     return constraints
 
