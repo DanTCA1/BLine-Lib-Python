@@ -503,34 +503,18 @@ class PathConstraints:
     # Extra helper method for the python inline overloads
     @staticmethod
     def _toRanges(
-        value: float | RangedConstraint,
-        *more: RangedConstraint
+        value: float | Iterable[RangedConstraint]
     ) -> tuple[RangedConstraint, ...]:
         
         if isinstance(value, (int, float)):
-            if more:
-                raise TypeError(
-                    "Cannot pass additional RangedConstraints after a scalar float"
-                )
             return (RangedConstraint(value, 0, sys.maxsize),)
         
         else:
-            return (value, *more)
+            return tuple(value)
 
-
-    @overload
-    def setMaxVelocityMetersPerSec(self, value: float) -> Self: ...
-    
-    @overload
     def setMaxVelocityMetersPerSec(
         self,
-        *constraints: RangedConstraint
-    ) -> Self: ...
-    
-    def setMaxVelocityMetersPerSec(
-        self,
-        value: float | RangedConstraint,
-        *more: RangedConstraint
+        value: float | Iterable[RangedConstraint]
     ) -> Self:
         """Sets the maximum translational velocity constraints.
 
@@ -541,23 +525,13 @@ class PathConstraints:
         Returns:
             This PathConstraints for chaining
         """
-        self.maxVelocityMetersPerSec = self._toRanges(value, *more)
+        self.maxVelocityMetersPerSec = self._toRanges(value)
         return self
     
     
-    @overload
-    def setMaxAccelerationMetersPerSec2(self, value: float) -> Self: ...
-    
-    @overload
     def setMaxAccelerationMetersPerSec2(
         self,
-        *constraints: RangedConstraint
-    ) -> Self: ...
-    
-    def setMaxAccelerationMetersPerSec2(
-        self,
-        value: float | RangedConstraint,
-        *more: RangedConstraint
+        value: float | Iterable[RangedConstraint]
     ) -> Self:
         """Sets the maximum translational acceleration constraints.
 
@@ -568,23 +542,13 @@ class PathConstraints:
         Returns:
             This PathConstraints for chaining
         """
-        self.maxAccelerationMetersPerSec2 = self._toRanges(value, *more)
+        self.maxAccelerationMetersPerSec2 = self._toRanges(value)
         return self
     
     
-    @overload
-    def setMaxVelocityDegPerSec(self, value: float) -> Self: ...
-    
-    @overload
     def setMaxVelocityDegPerSec(
         self,
-        *constraints: RangedConstraint
-    ) -> Self: ...
-
-    def setMaxVelocityDegPerSec(
-        self,
-        value: float | RangedConstraint,
-        *more: RangedConstraint
+        value: float | Iterable[RangedConstraint]
     ) -> Self:
         """Sets the maximum rotational velocity constraints.
 
@@ -595,23 +559,13 @@ class PathConstraints:
         Returns:
             This PathConstraints for chaining
         """
-        self.maxVelocityDegPerSec = self._toRanges(value, *more)
+        self.maxVelocityDegPerSec = self._toRanges(value)
         return self
 
 
-    @overload
-    def setMaxAccelerationDegPerSec2(self, value: float) -> Self: ...
-    
-    @overload
     def setMaxAccelerationDegPerSec2(
         self,
-        *constraints: RangedConstraint
-    ) -> Self: ...
-    
-    def setMaxAccelerationDegPerSec2(
-        self,
-        value: float | RangedConstraint,
-        *more: RangedConstraint
+        value: float | Iterable[RangedConstraint]
     ) -> Self:
         """Sets the maximum rotational acceleration constraints.
 
@@ -622,23 +576,13 @@ class PathConstraints:
         Returns:
             This PathConstraints for chaining
         """
-        self.maxAccelerationDegPerSec2 = self._toRanges(value, *more)
+        self.maxAccelerationDegPerSec2 = self._toRanges(value)
         return self
     
-    
-    @overload
-    def setMinVelocityMetersPerSec(self, value: float) -> Self: ...
-    
-    @overload
+
     def setMinVelocityMetersPerSec(
         self,
-        *constraints: RangedConstraint
-    ) -> Self: ...
-    
-    def setMinVelocityMetersPerSec(
-        self,
-        value: float | RangedConstraint,
-        *more: RangedConstraint
+        value: float | Iterable[RangedConstraint]
     ) -> Self:
         """
         Sets the minimum translational velocity constraints.
@@ -654,23 +598,13 @@ class PathConstraints:
         Returns:
             This PathConstraints for chaining
         """
-        self.minVelocityMetersPerSec = self._toRanges(value, *more)
+        self.minVelocityMetersPerSec = self._toRanges(value)
         return self
 
 
-    @overload
-    def setMinVelocityDegPerSec(self, value: float) -> Self: ...
-    
-    @overload
     def setMinVelocityDegPerSec(
         self,
-        *constraints: RangedConstraint
-    ) -> Self: ...
-
-    def setMinVelocityDegPerSec(
-        self,
-        value: float | RangedConstraint,
-        *more: RangedConstraint
+        value: float | Iterable[RangedConstraint]
     ) -> Self:
         """Sets the minimum rotational velocity constraints.
         
@@ -685,7 +619,7 @@ class PathConstraints:
         Returns:
             This PathConstraints for chaining
         """
-        self.minVelocityDegPerSec = self._toRanges(value, *more)
+        self.minVelocityDegPerSec = self._toRanges(value)
         return self
     
     
