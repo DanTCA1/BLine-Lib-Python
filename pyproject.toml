@@ -20,6 +20,9 @@ test = [
     "pytest>=8.0",
 ]
 
+[tool.pyright]
+reportUnreachable = "warning"
+
 [tool.ruff.lint]
 ignore = ["N999"]
 
