@@ -37,9 +37,6 @@ class PreparedPath:
     rotationToleranceDegrees: float
     rollingEnd: bool
     tankFinalHeading: float | None
-    
-    def __post_init__(self) -> None:
-        self.elements = self.elements.copy()
         
     @dataclass(frozen=True)
     class AuthoredStart:
@@ -245,7 +242,7 @@ class PreparedPath:
         return cls(
             start,
             path.getTankDriveDirection(),
-            resolvedElements,
+            resolvedElements.copy(),
             PreparedPath.Defaults(
                 defaults.maxVelocityMetersPerSec,
                 defaults.maxAccelerationMetersPerSec2,
