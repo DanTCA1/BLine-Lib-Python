@@ -39,12 +39,8 @@ Using **Robotpy 2027 and Python 3.12 - 3.15**, install the library via pip:
 pip install Bline-Lib
 ```
 
-Optional parameters may be needed for certain environments to install. Try these if the original does not work:
-```shell
-py -3 -m pip install Bline-Lib
-
-pip3 install Bline-Lib
-```
+> [!NOTE]
+> Depending on your setup, you may need to replace `pip` with `pip3`, `python3 -m pip`, or `py -3 -m pip`.
 
 ## Quick Start
 
@@ -165,6 +161,26 @@ simulation, using Theta* for initial pathfinding and an Artificial Bee Colony
 These historical results are not validation of the new 2027 tank controller.
 
 Read the **[full white paper](https://docs.google.com/document/d/1Tc87YKWHtsEMEvmVDBD1Ww4e7vIUO2FyK3lwwuf-ZL4/edit?usp=sharing)**.
+
+## Build From Source
+
+~~See [Contributing](CONTRIBUTING.md) for stable and beta branches, release
+promotion, and local worktrees.~~
+
+To install as an editable package (edits made to source files apply dynamically):
+
+```bash
+pip install -e .
+```
+
+To install as a standard package (requires re-running to apply future edits):
+
+```bash
+pip install .
+```
+
+> [!NOTE]
+> Depending on your setup, you may need to replace `pip` with `pip3`, `python3 -m pip`, or `py -3 -m pip`.
 
 ## License
 
