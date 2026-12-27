@@ -124,11 +124,13 @@ def buildPathFromJson(
     json: dict,
     defaultGlobalConstraints: DefaultGlobalConstraints | None
 ) -> Path:
-    """Loads a path from a pre-parsed JSON dict with specified global constraints.
+    """
+    Loads a path from a pre-parsed JSON dict with specified global constraints.
     
     Args:
         json: The JSON dict representing the path
         defaultGlobalConstraints: The global constraints to use
+    
     Returns:
         The loaded Path object
     """
@@ -166,7 +168,8 @@ def _buildPathFromJson(
     defaultGlobalConstraints: DefaultGlobalConstraints | None,
     projectMode: HandoffMode | None = None
 ) -> Path:
-    """Builds a Path object from a JSON dict and global constraints.
+    """
+    Builds a Path object from a JSON dict and global constraints.
 
     Args:
         jsonDict: The JSON dict containing path data
@@ -176,6 +179,7 @@ def _buildPathFromJson(
     Returns:
         The constructed Path object
     """
+    
     elements: list[PathElement] = _parsePathElements(jsonDict)
     constraints: PathConstraints = _parsePathConstraints(jsonDict)
     handoffMode: HandoffMode | None = _readHandoffMode(
@@ -239,7 +243,6 @@ def _parsePathElements(jsonDict: dict) -> list[PathElement]:
 
     Args:
         jsonDict: The JSON dict containing path_elements array
-
     Returns:
         ArrayList of parsed PathElement objects
     """
@@ -459,7 +462,8 @@ def _parsePathConstraints(jsonDict: dict) -> PathConstraints:
     return constraints
 
 def _parseDefaultGlobalConstraints(jsonDict: dict) -> DefaultGlobalConstraints:
-    """Parses default global constraints from a JSON dict.
+    """
+    Parses default global constraints from a JSON dict.
 
     Args:
         jsonDict: The JSON dict containing global constraint values
@@ -541,7 +545,8 @@ def _parseConstraint(
     key: str,
     setter: Callable[[list[RangedConstraint] | None], object]
 ) -> None:
-    """Parses a ranged constraint array from JSON.
+    """
+    Parses a ranged constraint array from JSON.
 
     Args:
         constraintJson: The constraints JSON dict
@@ -549,6 +554,7 @@ def _parseConstraint(
         key: The key for the constraint array
         setter: Consumer to set the parsed constraint values
     """
+    
     arrObj: jsonType | None = _lookupValueByKeys(constraintJson, rootJson, key)
     if not isinstance(arrObj, list):
         raise TypeError(f"constraints.{key} must be an array")

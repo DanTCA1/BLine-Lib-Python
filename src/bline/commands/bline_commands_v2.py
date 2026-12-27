@@ -78,7 +78,8 @@ def defer(
     supplier: Callable[[], Command],
     *requirements: Subsystem
 ) -> Command:
-    """Runs the command supplied by the supplier.
+    """
+    Runs the command supplied by the supplier.
 
     Marker-safe counterpart to `commands2.deferredCommand()`.
 
@@ -90,6 +91,7 @@ def defer(
     Args:
         supplier: supplies the command to proxy and run when initialized
         requirements: requirements for the returned deferred command
+    
     Returns:
         a marker-safe deferred command
     """
@@ -101,7 +103,8 @@ def defer(
 def deferredProxy(
     supplier: Callable[[], Command]
 ) -> Command:
-    """Constructs a command that schedules the command returned from the supplier when initialized,
+    """
+    Constructs a command that schedules the command returned from the supplier when initialized,
     and ends when it is no longer scheduled. The supplier is called when the command is
     initialized.
 
@@ -123,7 +126,8 @@ def deferredProxy(
 def sequence(
     *commands: Command
 ) -> Command:
-    """Runs a sequence of commands, one after another.
+    """
+    Runs a sequence of commands, one after another.
 
     Marker-safe counterpart to `commands2.cmd.sequence()`.
 
@@ -142,8 +146,9 @@ def sequence(
 def repeating_sequence(
     *commands: Command
 ) -> Command:
-    """Runs a group of commands in series, one after the other. Once the last command ends, the group
-    is restarted.
+    """
+    Runs a group of commands in series, one after the other. Once the last command
+    ends, the group is restarted.
 
     Marker-safe counterpart to `commands2.cmd.repeating_sequence()`.
 
@@ -162,7 +167,9 @@ def repeating_sequence(
 def parallel(
     *commands: Command
 ) -> Command:
-    """Runs a group of commands at the same time. Ends once all commands in the group finish.
+    """
+    Runs a group of commands at the same time. Ends once all commands in the group
+    finish.
 
     Marker-safe counterpart to `commands2.cmd.parallel()`.
 
@@ -181,8 +188,9 @@ def parallel(
 def race(
     *commands: Command
 ) -> Command:
-    """Runs a group of commands at the same time. Ends once any command in the group finishes, and
-    cancels the others.
+    """
+    Runs a group of commands at the same time. Ends once any command in the
+    group finishes, and cancels the others.
 
     Marker-safe counterpart to `commands2.cmd.race()`.
 
@@ -202,8 +210,9 @@ def deadline(
     deadline: Command,
     *commands: Command
 ) -> Command:
-    """Runs a group of commands at the same time. Ends once a specific command finishes, and cancels
-    the others.
+    """
+    Runs a group of commands at the same time. Ends once a specific command
+    finishes, and cancels the others.
 
     Marker-safe counterpart to `commands2.cmd.deadline()`.
 
@@ -215,6 +224,7 @@ def deadline(
     Args:
         deadline: the command that ends the group when it finishes
         commands: other commands to run with the deadline
+    
     Returns:
         a marker-safe parallel deadline group
     """

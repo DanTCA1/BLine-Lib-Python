@@ -8,9 +8,12 @@ from bline.following import FollowerSession
     
 @final
 class PendingEvents:
-    """Scheduler-thread queue: dispatch occurs outside the path coroutine, so events have independent lifetimes.
+    """
+    Scheduler-thread queue: dispatch occurs outside the path coroutine,
+    so events have independent lifetimes.
     
-    All comments in this file are for my understanding; they were not included in the source code.
+    All comments in this file are for my understanding;
+    they were not included in the source code.
     """
     
     _logger: Final[Logger] = getLogger(__name__)
@@ -25,11 +28,13 @@ class PendingEvents:
     
     @final
     class Execution(FollowerSession.EventRun):
-        """Pointer of sorts to the outer PendingEvents instance, which is used to enqueue and cancel events.
+        """Pointer of sorts to the outer PendingEvents instance,
+        which is used to enqueue and cancel events.
         
-        Many Execution and PendingEvents instances will exist at once (one PendingEvent per builder, 
-        one Execution per FollowPath command built), but each Execution instance shares the same registry 
-        and pending queue in the PendingEvents instance, necessitating the cancelled bool.
+        Many Execution and PendingEvents instances will exist at once
+        (one PendingEvent per builder, one Execution per FollowPath command built),
+        but each Execution instance shares the same registry and pending queue in
+        the PendingEvents instance, necessitating the cancelled bool.
         """
         
         cancelled: bool = False
@@ -43,7 +48,11 @@ class PendingEvents:
             self.pendingEvents.cancel(self)
     
     def begin(self) -> FollowerSession.EventRun:
-        """Initializes the Execution "pointer" instance to be used to cancel or enqueue events for this FollowPath builder."""
+        """
+        Initializes the Execution "pointer" instance to be used to cancel or
+        enqueue events for this FollowPath builder.
+        """
+
         output = PendingEvents.Execution()
         output.pendingEvents = self
         return output
@@ -58,12 +67,15 @@ class PendingEvents:
         key: str,
         action: Callable
     ) -> None:
-        """Registers this key and action pair for use by all FollowPath commands generated from this builder.
+        """
+        Registers this key and action pair for use by all FollowPath commands
+        generated from this builder.
 
         Args:
             key: name of the event trigger
             action: callback to invoke when the event is triggered
         """
+        
         if (key == None or key == "" or action == None):
             self._logger.warning("FollowPath: Ignoring invalid event trigger registration")
             return
@@ -81,6 +93,7 @@ class PendingEvents:
             owner: Execution instance that owns this event
             key: name of the event to enqueue
         """
+
         action: Callable | None = self._registry.get(key, None)
         if (action == None):
             self._logger.warning("FollowPath: Unregistered event trigger key: " + key)
@@ -91,7 +104,11 @@ class PendingEvents:
         self,
         owner: "PendingEvents.Execution"
     ) -> None:
-        """Sets the cancelled flag for this Execution instance and removes any pending events owned by it."""
+        """
+        Sets the cancelled flag for this Execution instance and removes
+        any pending events owned by it.
+        """
+        
         if (owner == None): return
         owner.cancelled = True
         self._pending[:] = [entry for entry in self._pending if entry.owner != owner]

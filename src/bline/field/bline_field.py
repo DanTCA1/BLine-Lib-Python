@@ -82,6 +82,7 @@ def drawPath(
     Returns:
         The final `Field2d` object name used
     """
+    
     if isinstance(objectName_or_path, Path):
         if path_or_none:
             raise ValueError("Only two arguments should be passed when auto-resolving the object name.")
@@ -125,6 +126,7 @@ def _toPoses(
     points: list[Translation2d]
 ) -> list[Pose2d]:
     """Converts an ordered list of polyline points into poses for `Field2d`"""
+    
     poses: list[Pose2d] = []
     if not points:
         return poses

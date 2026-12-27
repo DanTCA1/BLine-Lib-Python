@@ -13,17 +13,21 @@ from bline.path import DriveDirection, Path
 
 @final
 class FollowPathV2(Command):
-    """Point-to-point following through WPILib Commands v2.
+    """
+    Point-to-point following through WPILib Commands v2.
 
-    Construct a reusable `Builder` with robot wiring, then configure execution choices on
-    each returned command. A command reads a fresh copy of its source path when execution begins.
-    Pose reset is off by default. Tank direction comes from the path unless overridden; missing direction means Forward.
-    Backward travel does not reverse element order. All velocities supplied and returned by the robot callbacks are robot-relative, in m/s
-    and rad/s. Translation/CTE PID inputs use metres; heading PID inputs use radians.
+    Construct a reusable `Builder` with robot wiring, then configure execution
+    choices on each returned command. A command reads a fresh copy of its source
+    path when execution begins. Pose reset is off by default. Tank direction comes
+    from the path unless overridden; missing direction means Forward. Backward
+    travel does not reverse element order. All velocities supplied and returned by
+    the robot callbacks are robot-relative, in m/s and rad/s. Translation/CTE PID
+    inputs use metres; heading PID inputs use radians.
     
-    The drive requirement prevents simultaneous commands from sharing these PID controllers.
-    Supply a distinct controller set for independently running drivetrains. Controller tuning,
-    including integral limits and period, is retained; accumulated state resets each execution.
+    The drive requirement prevents simultaneous commands from sharing these PID
+    controllers. Supply a distinct controller set for independently running
+    drivetrains. Controller tuning, including integral limits and period, is
+    retained; accumulated state resets each execution.
     """
     
     @staticmethod
@@ -61,7 +65,8 @@ class FollowPathV2(Command):
         key: str,
         action: Callable[[], None] | Command
     ) -> None:
-        """Registers a short non-blocking action or command. Reached events run on the default scheduler's next
+        """
+        Registers a short non-blocking action or command. Reached events run on the default scheduler's next
         scheduler cycle, outside the follower. Re-registering a key affects future queued events.
 
         Args:
@@ -89,10 +94,11 @@ class FollowPathV2(Command):
         """
         Overrides rotation globally for both Commands v2 and v3 followers.
         
-        The supplier is called every execution cycle while active and must return omega in
-        radians per second. Bypasses BLine's rotational velocity and acceleration
-        limits by default so the caller owns the final path-follower omega command.
-        Use `RotationOverrideBehavior.RESPECT_CONSTRAINTS` to keep BLine's normal rotational limits.
+        The supplier is called every execution cycle while active and must return
+        omega in radians per second. Bypasses BLine's rotational velocity and
+        acceleration limits by default so the caller owns the final path-follower
+        omega command. Use `RotationOverrideBehavior.RESPECT_CONSTRAINTS` to keep
+        BLine's normal rotational limits.
         
         Call `ClearRotationOverride()` when the override should stop affecting path following.
 
@@ -118,8 +124,8 @@ class FollowPathV2(Command):
         """
         Sets the consumer for logging pose data during path following.
         
-        The consumer receives pairs of (key, Pose2d) for various internal poses such as
-        closest points on path segments.
+        The consumer receives pairs of (key, Pose2d) for various internal poses
+        such as closest points on path segments.
 
         Args:
             consumer: The consumer to receive pose logging data, or null to disable
@@ -134,8 +140,8 @@ class FollowPathV2(Command):
         """
         Sets the consumer for logging translation arrays during path following.
         
-        The consumer receives pairs of (key, Translation2d[]) for data such as path waypoints
-        and robot position history.
+        The consumer receives pairs of (key, Translation2d[]) for data such as path
+        waypoints and robot position history.
 
         Args:
             consumer: The consumer to receive translation list data, or null to disable
@@ -150,7 +156,8 @@ class FollowPathV2(Command):
         """
         Sets the consumer for logging boolean values during path following.
         
-        The consumer receives pairs of (key, Boolean) for state flags such as completion status.
+        The consumer receives pairs of (key, Boolean) for state flags such as
+        completion status.
 
         Args:
             consumer: The consumer to receive boolean logging data, or null to disable
@@ -165,8 +172,8 @@ class FollowPathV2(Command):
         """
         Sets the consumer for logging numeric values during path following.
         
-        The consumer receives pairs of (key, Float) for various metrics such as remaining
-        distance, controller outputs, and target indices.
+        The consumer receives pairs of (key, Float) for various metrics such as
+        remaining distance, controller outputs, and target indices.
 
         Args:
             consumer: The consumer to receive float logging data, or null to disable
@@ -189,7 +196,10 @@ class FollowPathV2(Command):
         
     @final
     class Builder:
-        """Stable robot configuration, shared by the independently configured commands it builds."""
+        """
+        Stable robot configuration, shared by the independently configured
+        commands it builds.
+        """
         _drive: Final[Subsystem]
         _config: Final[FollowerSession.Config]
         _shouldFlip: Callable[[], bool]
@@ -219,6 +229,7 @@ class FollowPathV2(Command):
                 rotation: continuous heading PID (radians to rad/s)
                 crossTrack: cross-track distance PID (metres to m/s)
             """
+            
             if drive is None:
                 raise ValueError("Drive subsystem must not be null")
             
@@ -238,7 +249,9 @@ class FollowPathV2(Command):
             self,
             supplier: Callable[[], bool]
         ) -> "FollowPathV2.Builder":
-            """Sets the policy copied into subsequently built commands; it is sampled once per run.
+            """
+            Sets the policy copied into subsequently built commands; it is sampled
+            once per run.
             
             Args:
                 supplier: true for flipped, false for unflipped
@@ -254,12 +267,13 @@ class FollowPathV2(Command):
             self,
             table: TelemetryTable
         ) -> "FollowPathV2.Builder":
-            """Logs the existing BLine signals under this table in subsequently built commands.
-            Legacy logging callbacks remain available and still receive the same values.
+            """
+            Logs the existing BLine signals under this table in subsequently built
+            commands. Legacy logging callbacks remain available and still receive
+            the same values.
             
             Args:
                 telemetry: application-owned WPILib telemetry table, or null to disable
-                
             Returns:
                 this builder for chaining
             """
@@ -267,7 +281,9 @@ class FollowPathV2(Command):
             return self
         
         def withDefaultShouldFlip(self) -> "FollowPathV2.Builder":
-            """Configures this builder to flip for the red alliance (unknown means unflipped).
+            """
+            Configures this builder to flip for the red alliance
+            (unknown means unflipped).
             
             Returns:
                 this builder for chaining
@@ -278,15 +294,17 @@ class FollowPathV2(Command):
             self,
             path: Path
         ) -> "FollowPathV2":
-            """Creates a command without enabling pose reset. Without a flip policy, the source path's
-            transform state is preserved. Later changes to this builder do not affect this command.
+            """
+            Creates a command without enabling pose reset. Without a flip
+            policy, the source path's transform state is preserved. Later changes
+            to this builder do not affect this command.
 
             Args:
                 path: mutable authored path, snapshotted at each execution
-
             Returns:
                 a new independently configurable command
             """
+            
             return FollowPathV2(
                 self._drive,
                 FollowerSession(
@@ -314,8 +332,10 @@ class FollowPathV2(Command):
         super().add_requirements(drive)
     
     def withPoseReset(self) -> "FollowPathV2":
-        """Enables reset to an authored start on every execution. A path without an authored start
-        reports one warning and skips reset; its execution origin is the measured pose instead.
+        """
+        Enables reset to an authored start on every execution. A path without an
+        authored start reports one warning and skips reset; its execution origin
+        is the measured pose instead.
 
         Returns:
             this command for chaining
@@ -327,11 +347,11 @@ class FollowPathV2(Command):
         self,
         supplier: Callable[[], bool]
     ) -> "FollowPathV2":
-        """Overrides only this command's flip policy, evaluated once per execution.
+        """
+        Overrides only this command's flip policy, evaluated once per execution.
 
         Args:
             supplier: desired flipped state
-        
         Returns:
             this command for chaining
         """
@@ -342,11 +362,11 @@ class FollowPathV2(Command):
         self,
         supplier: Callable[[], bool]
     ) -> "FollowPathV2":
-        """Overrides only this command's reflection policy, evaluated once per execution.
+        """
+        Overrides only this command's reflection policy, evaluated once per execution.
 
         Args:
             supplier: desired mirrored state
-        
         Returns:
             this command for chaining
         """
@@ -358,16 +378,17 @@ class FollowPathV2(Command):
         direction: DriveDirection
     ) -> "FollowPathV2":
         """
-        Overrides this command's saved path direction. Without an override, each execution uses
-        the current source path's direction (forward when absent). Resolution happens once at
-        execution start; this method never changes the path or builder. Backward is rear-first
-        travel in the same element order, without changing headings, transforms, or pose reset.
-        An explicit backward override is invalid for holonomic drive types and is rejected before
-        pose reset or events; a saved tank-specific direction is simply ignored by those followers.
+        Overrides this command's saved path direction. Without an override,
+        each execution uses the current source path's direction (forward when
+        absent). Resolution happens once at execution start; this method never
+        changes the path or builder. Backward is rear-first travel in the same
+        element order, without changing headings, transforms, or pose reset. An
+        explicit backward override is invalid for holonomic drive types and is 
+        rejected before pose reset or events; a saved tank-specific direction is
+        simply ignored by those followers.
 
         Args:
             direction: forward or backward travel
-            
         Returns:
             this command for chaining
         """
@@ -376,7 +397,9 @@ class FollowPathV2(Command):
         return self
     
     def getCurrentRotationElementIndex(self) -> int:
-        """Returns the current expanded rotation element index, or -1 without an active target
+        """
+        Returns the current expanded rotation element index, or -1 without an
+        active target
         
         Returns:
             current rotation element index, or -1 if none
@@ -384,7 +407,8 @@ class FollowPathV2(Command):
         return self._follower.getCurrentRotationElementIndex()
     
     def getCurrentTranslationElementIndex(self) -> int:
-        """Returns the current expanded translation element index
+        """
+        Returns the current expanded translation element index
         
         Returns:
             current translation element index
@@ -392,7 +416,9 @@ class FollowPathV2(Command):
         return self._follower.getCurrentTranslationElementIndex()
     
     def getRemainingPathDistanceMeters(self) -> float:
-        """Returns the remaining translational distance in metres, or zero before initialization
+        """
+        Returns the remaining translational distance in metres, or zero before
+        initialization
         
         Returns:
             remaining path distance in metres, or zero if not yet initialized

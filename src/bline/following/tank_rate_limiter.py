@@ -62,7 +62,8 @@ def limit(
     MaxAngularVelocityRadiansPerSec: float,
     direction: DriveDirection
 ) -> ChassisVelocities:
-    """Limits a tank drivetrain's requested robot-relative forward speed and turn rate together.
+    """
+    Limits a tank drivetrain's requested robot-relative forward speed and turn rate together.
     The caller supplies the previous state and timestep; this utility stores no controller state
     and can be used without a path or either command framework.
     
@@ -104,12 +105,14 @@ def limit(
         maxTranslationalVelocityMetersPerSec: forward/backward speed magnitude limit
         maxAngularVelocityRadiansPerSec: turn-rate magnitude limit
         direction: allowed forward/backward request direction
+        
     Returns:
         new robot-relative velocities with no lateral component
+        
     Raises:
         ValueError: if dt or any limit is not finite and positive, or vx/omega is nonfinite
         TypeError: if either velocity or direction is null
-"""
+    """
 
     if desiredSpeeds is None:
         raise TypeError("desiredSpeeds must not be null")

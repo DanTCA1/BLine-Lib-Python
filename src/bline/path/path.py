@@ -229,7 +229,8 @@ class Waypoint(PathElement):
         handoffRadius: float | None = None,
         profiledRotation: bool = True
     ) -> Self:
-        """Creates a waypoint from a Pose2d, alongside an optional handoffRadius
+        """
+        Creates a waypoint from a Pose2d, alongside an optional handoffRadius
         and profiled rotation control.
 
         Args:
@@ -325,7 +326,8 @@ class TranslationTarget(PathElement):
         return replace(self, intermediateHandoffRadiusMeters=distance)
     
     def copy(self) -> Self:
-        """Creates a copy of this translation target.
+        """
+        Creates a copy of this translation target.
         
         Returns:
             A new translation target with copied values
@@ -340,7 +342,8 @@ class TranslationTarget(PathElement):
         handoffRadius: float | None = None,
         handoffMode: HandoffMode | None = None
     ):
-        """Creates a translation target from x, y coordinates, alongside an
+        """
+        Creates a translation target from x, y coordinates, alongside an
         optional handoffRadius and handoffMode.
 
         Args:
@@ -529,9 +532,8 @@ class PathConstraints:
         """Sets the maximum translational velocity constraints.
 
         Args:
-            value: Either a single float (applies to all elements) or a
-                RangedConstraint for specific path element ranges.
-            *more: Additional RangedConstraints if value is a RangedConstraint.
+            value: Either a single float (applies to all elements) or an
+                iterable of RangedConstraint for specific path element ranges.
         Returns:
             This PathConstraints for chaining
         """
@@ -543,12 +545,12 @@ class PathConstraints:
         self,
         value: float | Iterable[RangedConstraint]
     ) -> Self:
-        """Sets the maximum translational acceleration constraints.
+        """
+        Sets the maximum translational acceleration constraints.
 
         Args:
-            value: Either a single float (applies to all elements) or a
-                RangedConstraint for specific path element ranges.
-            *more: Additional RangedConstraints if value is a RangedConstraint.
+            value: Either a single float (applies to all elements) or an
+                iterable of RangedConstraint for specific path element ranges.
         Returns:
             This PathConstraints for chaining
         """
@@ -560,12 +562,12 @@ class PathConstraints:
         self,
         value: float | Iterable[RangedConstraint]
     ) -> Self:
-        """Sets the maximum rotational velocity constraints.
+        """
+        Sets the maximum rotational velocity constraints.
 
         Args:
-            value: Either a single float (applies to all elements) or a
-                RangedConstraint for specific path element ranges.
-            *more: Additional RangedConstraints if value is a RangedConstraint.
+            value: Either a single float (applies to all elements) or an
+                iterable of RangedConstraint for specific path element ranges.
         Returns:
             This PathConstraints for chaining
         """
@@ -577,12 +579,12 @@ class PathConstraints:
         self,
         value: float | Iterable[RangedConstraint]
     ) -> Self:
-        """Sets the maximum rotational acceleration constraints.
+        """
+        Sets the maximum rotational acceleration constraints.
 
         Args:
-            value: Either a single float (applies to all elements) or a
-                RangedConstraint for specific path element ranges.
-            *more: Additional RangedConstraints if value is a RangedConstraint.
+            value: Either a single float (applies to all elements) or an
+                iterable of RangedConstraint for specific path element ranges.
         Returns:
             This PathConstraints for chaining
         """
@@ -602,9 +604,8 @@ class PathConstraints:
         controller oscillation near targets.
 
         Args:
-            value: Either a single float (applies to all elements) or a
-                RangedConstraint for specific path element ranges.
-            *more: Additional RangedConstraints if value is a RangedConstraint.
+            value: Either a single float (applies to all elements) or an
+                iterable of RangedConstraint for specific path element ranges.
         Returns:
             This PathConstraints for chaining
         """
@@ -616,16 +617,16 @@ class PathConstraints:
         self,
         value: float | Iterable[RangedConstraint]
     ) -> Self:
-        """Sets the minimum rotational velocity constraints.
+        """
+        Sets the minimum rotational velocity constraints.
         
         This is an advanced feature. Minimum output baselines can help overcome
         static friction, but values that are too high may cause overshoot or
         controller oscillation near targets.
 
         Args:
-            value: Either a single float (applies to all elements) or a
-                RangedConstraint for specific path element ranges.
-            *more: Additional RangedConstraints if value is a RangedConstraint.
+            value: Either a single float (applies to all elements) or an
+                iterable of RangedConstraint for specific path element ranges.
         Returns:
             This PathConstraints for chaining
         """
@@ -634,7 +635,8 @@ class PathConstraints:
     
     
     def setEndTranslationToleranceMeters(self, value: float) -> Self:
-        """Sets the translation tolerance for path completion.
+        """
+        Sets the translation tolerance for path completion.
 
         Args:
             value: The tolerance in meters
@@ -645,7 +647,8 @@ class PathConstraints:
         return self
     
     def setEndRotationToleranceDeg(self, value: float) -> Self:
-        """Sets the rotation tolerance for path completion.
+        """
+        Sets the rotation tolerance for path completion.
 
         Args:
             value: The tolerance in degrees
@@ -834,7 +837,8 @@ class PathConstraints:
         return (first or ()) + (second or ())
     
     def copy(self) -> Self:
-        """Creates a copy of these constraints.
+        """
+        Creates a copy of these constraints.
 
         Returns:
             A new PathConstraints with the same values
@@ -952,7 +956,8 @@ class Path:
         return cls._defaultState.handoffMode
     
     def setHandoffMode(self, mode: HandoffMode) -> Self:
-        """Overrides the default handoff mode for this path.
+        """
+        Overrides the default handoff mode for this path.
         Args:
             mode: the new handoff mode
         Returns:
@@ -962,7 +967,8 @@ class Path:
         return self
     
     def clearHandoffMode(self) -> Self:
-        """Inherits the project default handoff mode
+        """
+        Inherits the project default handoff mode
         
         Returns:
             this path
@@ -989,7 +995,8 @@ class Path:
         globalConstraints: DefaultGlobalConstraints | None | _UNSET = _DEFAULT,
         _mode: HandoffMode | None = None
     ) -> None:
-        """Creates a new Path with the specified elements, along with 
+        """
+        Creates a new Path with the specified elements, along with 
         optional constraints and global defaults. _mode is for internal use,
         and should be set with `setHandoffMode()` instead of passed to the
         constructor.
@@ -1049,7 +1056,8 @@ class Path:
         autosDir_or_pathFileName: FilePath | str,
         pathFileName_or_None: str | None = None
     ) -> Self:
-        """Loads a Path from a JSON file in the default project root directory.
+        """
+        Loads a Path from a JSON file in the default project root directory.
 
         Args:
             autosDir_or_pathFileName: The directory containing the JSON file,
@@ -1283,7 +1291,8 @@ class Path:
         )
     
     def getDefaultGlobalConstraints(self) -> DefaultGlobalConstraints:
-        """Gets a copy of the current default global constraints.
+        """
+        Gets a copy of the current default global constraints.
 
         Returns:
             A copy of the default global constraints
@@ -1316,7 +1325,8 @@ class Path:
         )
     
     def getPathConstraints(self) -> PathConstraints:
-        """Gets a copy of this path's constraints.
+        """
+        Gets a copy of this path's constraints.
 
         Returns:
             A copy of the path constraints
@@ -1324,7 +1334,8 @@ class Path:
         return self._pathConstraints.copy()
 
     def setPathConstraints(self, pathConstraints: PathConstraints) -> None:
-        """Sets this path's constraints.
+        """
+        Sets this path's constraints.
 
         Args:
             pathConstraints: The new path constraints
@@ -1365,11 +1376,11 @@ class Path:
         )
     
     def addPathElement(self, pathElement: PathElement) -> Self:
-        """Adds a path element to the end of this path.
+        """
+        Adds a path element to the end of this path.
 
         Args:
             pathElement: The element to add
-
         Returns:
             This path for chaining
         """
@@ -1377,14 +1388,13 @@ class Path:
         return self
 
     def getElement(self, index: int) -> PathElement:
-        """Gets a path element by index.
+        """
+        Gets a path element by index.
 
         Args:
             index: The index of the element
-
         Returns:
             The path element at the specified index
-        
         Raises:
             IndexError: if the index is out of range
         """
@@ -1394,12 +1404,12 @@ class Path:
         raise IndexError("Index out of range")
     
     def setElement(self, index: int, element: PathElement) -> None:
-        """Sets a path element at the specified index.
+        """
+        Sets a path element at the specified index.
 
         Args:
             index: The index to set
             element: The new element
-        
         Raises:
             IndexError: if the index is out of range
         """
@@ -1410,14 +1420,13 @@ class Path:
         raise IndexError("Index out of range")
     
     def removeElement(self, index: int) -> PathElement:
-        """Removes and returns a path element at the specified index.
+        """
+        Removes and returns a path element at the specified index.
 
         Args:
             index: The index of the element to remove
-
         Returns:
             The removed element
-        
         Raises:
             IndexError: if the index is out of range
         """
@@ -1427,14 +1436,13 @@ class Path:
         raise IndexError("Index out of range")
     
     def reorderElements(self, newOrder: list[int]) -> Self:
-        """Reorders the path elements according to the specified order.
+        """
+        Reorders the path elements according to the specified order.
 
         Args:
             newOrder: List of indices specifying the new order
-
         Returns:
             This path for chaining
-        
         Raises:
             ValueError: if newOrder is not a permutation of all existing indices
         """
@@ -1456,7 +1464,8 @@ class Path:
         return self
 
     def getPathElements(self) -> list[PathElement]:
-        """Gets a copy of all path elements.
+        """
+        Gets a copy of all path elements.
 
         Returns:
             A new list containing all path elements
@@ -1490,11 +1499,11 @@ class Path:
         return translations
 
     def setPathElements(self, pathElements: list[PathElement]) -> None:
-        """Sets the path elements, replacing all existing elements.
+        """
+        Sets the path elements, replacing all existing elements.
 
         Args:
             pathElements: The new list of path elements
-        
         Raises:
             TypeError: if pathElements is None
         """
@@ -1787,12 +1796,12 @@ class Path:
         return out
     
     def setFlipped(self, flipped: bool) -> Self:
-        """Selects the desired alliance flip state. Repeating the same value has no effect.
+        """
+        Selects the desired alliance flip state. Repeating the same value has no effect.
         The transform is a half-turn around the field center; authored element order is preserved
 
         Args:
             flipped: whether to use the opposite alliance's coordinates
-
         Returns:
             this path
         """
@@ -1810,12 +1819,12 @@ class Path:
         return self
     
     def setMirrored(self, mirrored: bool) -> Self:
-        """Selects the desired reflection state across the field width.
+        """
+        Selects the desired reflection state across the field width.
         Repeating a value has no effect.
 
         Args:
             mirrored: whether to reflect Y and negate headings
-
         Returns:
             this path
         """
@@ -2004,8 +2013,8 @@ class Path:
 
         Returns:
             The initial module direction, relative to the robot's rotation if
-                the robot matches the path's authored start, or the supplied pose
-                contains the robot's current rotation.
+            the robot matches the path's authored start, or the supplied pose
+            contains the robot's current rotation.
         """
         
         if fallbackRotation_or_poseSupplier is None:

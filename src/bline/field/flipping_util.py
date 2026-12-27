@@ -165,6 +165,7 @@ def flipFeedForwardYs(feedforwardYs: list[float]) -> list[float]:
     Returns:
         The flipped feedforward Y components
     """
+    
     flippedFeedforwardYs: list[float] = flipFeedforwards(feedforwardYs)
     if symmetryType == FieldSymmetry.kMirrored:
         return [-y for y in flippedFeedforwardYs]
