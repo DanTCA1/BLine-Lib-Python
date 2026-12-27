@@ -77,8 +77,6 @@ class FollowPathV2(Command):
             cls._EVENTS.register(key, lambda: CommandScheduler.get_instance().schedule(action))
         elif callable(action):
             cls._EVENTS.register(key, action)
-        else:
-            raise TypeError(f"Expected a Command or callable, got {action!r}")
 
     @classmethod
     def clearPendingEventTriggers(cls) -> None:
@@ -107,8 +105,6 @@ class FollowPathV2(Command):
             behavior: whether the supplied omega should respect or bypass BLine constraints. 
                 Defaults to RotationOverrideBehavior.BYPASS_CONSTRAINTS.
         """
-        if behavior == None:
-            raise ValueError("Rotation override behavior must not be null")
         FollowerSession.overrideRotation(supplier, FollowerSession.RotationOverrideBehavior[behavior.name])
         
     @classmethod
@@ -229,10 +225,7 @@ class FollowPathV2(Command):
                 rotation: continuous heading PID (radians to rad/s)
                 crossTrack: cross-track distance PID (metres to m/s)
             """
-            
-            if drive is None:
-                raise ValueError("Drive subsystem must not be null")
-            
+                        
             self._drive = drive
             self._config = FollowerSession.Config(
                 driveType,
@@ -258,8 +251,6 @@ class FollowPathV2(Command):
             Returns:
                 this builder for chaining
             """
-            if supplier is None:
-                raise ValueError("ShouldFlip supplier must not be null")
             self._shouldFlip = supplier
             return self
         

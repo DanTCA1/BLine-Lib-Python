@@ -918,8 +918,6 @@ class Path:
         Sets the project-wide fallback;
         active followers retain their resolved settings.
         """
-        if mode is None:
-            raise TypeError("Default handoff mode cannot be None")
         cls._defaultState = replace(cls._defaultState, handoffMode=mode)
     
     def setTankDriveDirection(self, direction: DriveDirection) -> Self:
@@ -934,8 +932,6 @@ class Path:
         Returns:
             this path
         """
-        if direction is None:
-            raise TypeError("Tank drive direction cannot be None")
         self._tankDriveDirection = direction
         return self
     
@@ -1015,9 +1011,6 @@ class Path:
             RuntimeError: if defaultGlobalConstraints is None and config cannot
                 be loaded.
         """
-        if pathElements is None:
-            raise TypeError("pathElements cannot be None")
-        
         if isinstance(globalConstraints, self._UNSET):
             globalConstraints = self._defaultState.constraints
         
@@ -1183,8 +1176,6 @@ class Path:
         Args:
             defaults: complete project defaults (not None)
         """
-        if defaults is None:
-            raise TypeError("Project defaults cannot be None")
         cls._defaultState = cls._DefaultState(
             defaults.constraints, defaults.handoffMode
         )
@@ -1315,10 +1306,7 @@ class Path:
         
         Raises:
             TypeError: if defaultGlobalConstraints is None
-        """
-        if defaultGlobalConstraints is None:
-            raise TypeError("defaultGlobalConstraints cannot be None")
-        
+        """        
         cls._defaultState = cls._DefaultState(
             defaultGlobalConstraints.copy(),
             cls.getDefaultHandoffMode()
@@ -1342,10 +1330,7 @@ class Path:
         
         Raises:
             TypeError: if pathConstraints is None
-        """
-        if pathConstraints is None:
-            raise TypeError("pathConstraints cannot be None")
-        
+        """        
         self._pathConstraints = pathConstraints.copy()
     
     def getEndTranslationToleranceMeters(self) -> float:
@@ -1507,9 +1492,6 @@ class Path:
         Raises:
             TypeError: if pathElements is None
         """
-        if pathElements is None:
-            raise TypeError("pathElements cannot be None")
-
         self._pathElements = pathElements.copy()
     
     

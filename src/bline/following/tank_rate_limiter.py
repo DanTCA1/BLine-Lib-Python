@@ -113,13 +113,6 @@ def limit(
         ValueError: if dt or any limit is not finite and positive, or vx/omega is nonfinite
         TypeError: if either velocity or direction is null
     """
-
-    if desiredSpeeds is None:
-        raise TypeError("desiredSpeeds must not be null")
-    if lastSpeeds is None:
-        raise TypeError("lastSpeeds must not be null")
-    if direction is None:
-        raise TypeError("direction must not be null")
     
     _positive(dt, "dt")
     _positive(

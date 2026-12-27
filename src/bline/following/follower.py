@@ -96,11 +96,6 @@ class Follower:
         supplier: Callable[[], float],
         behavior: RotationOverrideBehavior = RotationOverrideBehavior.BYPASS_CONSTRAINTS
     ) -> None:
-        if supplier is None:
-            raise ValueError("Rotation override supplier must not be null")
-        if behavior is None:
-            raise ValueError("Rotation override behavior must not be null")
-        
         cls._rotationOverrideBehavior = behavior
         cls._rotationOverrideSupplier = staticmethod(supplier)
     
@@ -200,11 +195,8 @@ class Follower:
         shouldFlip: Callable[[], bool],
         events: Callable[[], FollowerSession.EventRun]
     ) -> None:
+        
         self._events = events
-        
-        if path is None:
-            raise ValueError("Path must not be null")
-        
         self._sourcePath = path
         self._driveType = config.driveType
         self._poseSupplier = config.pose
@@ -225,8 +217,6 @@ class Follower:
         direction: DriveDirection
     ) -> None:
         self._requireInactive()
-        if direction is None:
-            raise ValueError("Tank drive direction must not be null")
         self._directionOverride = direction
     
     def withShouldFlip(
@@ -234,8 +224,6 @@ class Follower:
         supplier: Callable[[], bool]
     ) -> None:
         self._requireInactive()
-        if supplier is None:
-            raise ValueError("shouldFlip supplier must not be null")
         self._shouldFlipPathSupplier = supplier
     
     def withShouldMirror(
@@ -243,8 +231,6 @@ class Follower:
         supplier: Callable[[], bool]
     ) -> None:
         self._requireInactive()
-        if supplier is None:
-            raise ValueError("shouldMirror supplier must not be null")
         self._shouldMirrorPathSupplier = supplier
     
     def withPoseReset(

@@ -94,10 +94,7 @@ def defer(
     
     Returns:
         a marker-safe deferred command
-    """
-    if not callable(supplier):
-        raise TypeError(f"Expected a callable returning a Command, got {supplier!r}")
-    
+    """    
     return DeferredCommand(lambda: cmd.none() if (command := supplier()) is None else command.as_proxy(), *requirements)
 
 def deferredProxy(
@@ -118,9 +115,6 @@ def deferredProxy(
     Returns:
         a marker-safe deferred proxy command
     """
-    if not callable(supplier):
-        raise TypeError(f"Expected a callable returning a Command, got {supplier!r}")
-    
     return DeferredCommand(lambda: cmd.none() if (command := supplier()) is None else command.as_proxy())
 
 def sequence(
@@ -235,24 +229,16 @@ def deadline(
 def _proxy(
     command: Command
 ) -> Command:
-    if not isinstance(command, Command):
-        raise TypeError(f"Expected a Command, got {command!r}")
     return command.as_proxy()
 
 def _proxyAll(
     commands: list[Command]
 ) -> list[Command]:
-    if not isinstance(commands, list):
-        raise TypeError(f"Expected a list of commands, got {commands!r}")
-    
     return [_proxy(command) for command in commands]
 
 def _proxyMap(
     commands: dict[Hashable, Command]
 ) -> dict[Hashable, Command]:
-    if not isinstance(commands, dict):
-        raise TypeError(f"Expected a dict of commands, got {commands!r}")
-    
     proxiedCommands: dict[Hashable, Command] = {}
     for key, command in commands.items():
         proxiedCommands[key] = _proxy(command)

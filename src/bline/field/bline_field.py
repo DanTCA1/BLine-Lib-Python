@@ -95,12 +95,6 @@ def drawPath(
         path = path_or_none
         objectName = objectName_or_path
     
-    else:
-        raise TypeError("Arguments fit neither overload: expected (Field2d, Path) or (Field2d, str, Path).")
-        
-    if not field:
-        raise ValueError("field must not be None")
-    
     trajectoryObjectName: str = _toTrajectoryObjectName(objectName)
     field.get_object(trajectoryObjectName).set_poses(_toPoses(path.getTranslations()))
     return trajectoryObjectName

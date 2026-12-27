@@ -109,7 +109,6 @@ class PendingEvents:
         any pending events owned by it.
         """
         
-        if (owner == None): return
         owner.cancelled = True
         self._pending[:] = [entry for entry in self._pending if entry.owner != owner]
     
