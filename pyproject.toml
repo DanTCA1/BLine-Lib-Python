@@ -33,4 +33,6 @@ reportUnreachable = "warning"
 [tool.ruff.lint]
 ignore = ["N999"]
 
-[tool.setuptools_scm]
+[tool.setuptools.package-data]
+bline = ["py.typed"]
+
