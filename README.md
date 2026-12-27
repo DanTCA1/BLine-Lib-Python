@@ -2,7 +2,7 @@
 
 <p align="center">
   <a href="https://https://github.com/DanTCA1/BLine-Lib-Python/releases"><img src="https://img.shields.io/github/v/release/dantca1/BLine-Lib-Python?include_prereleases&color=green" alt="Latest release"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-BSD--3--Clause-0f766e" alt="BSD 3-Clause License"></a>
+  <a href="https://github.com/DanTCA1/BLine-Lib-Python/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-BSD--3--Clause-0f766e" alt="BSD 3-Clause License"></a>
 </p>
 
 **BLine** is a rapid point-to-point autonomous path planning and tracking library
@@ -26,9 +26,9 @@ and rapid empirical testing in time-constrained build-season environments.
 ~~📚 **[2027 library guide]()** — beta setup, API migration, and robot behavior. The [documentation site](https://bline-docs.pages.dev/) is updated separately.~~
 
 <p align="center">
-  <img src="docs/readme/bline-web-demo.gif" alt="BLine Web editor GUI demo" width="900">
+  <img src="https://github.com/DanTCA1/BLine-Lib-Python/blob/main/docs/readme/bline-web-demo.gif?raw=true" alt="BLine Web editor GUI demo" width="900">
   <br><br>
-  <img src="docs/readme/cone-demo.gif" alt="BLine robot cone demo" width="900">
+  <img src="https://github.com/DanTCA1/BLine-Lib-Python/blob/main/docs/readme/cone-demo.gif?raw=true" alt="BLine robot cone demo" width="900">
 </p>
 
 ## Installation
@@ -168,4 +168,4 @@ Read the **[full white paper](https://docs.google.com/document/d/1Tc87YKWHtsEMEv
 
 ## License
 
-BSD 3-Clause License. See [LICENSE](LICENSE).
+BSD 3-Clause License. See [LICENSE](https://github.com/DanTCA1/BLine-Lib-Python/blob/main/LICENSE).
