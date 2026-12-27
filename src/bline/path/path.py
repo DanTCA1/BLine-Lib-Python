@@ -733,7 +733,7 @@ class PathConstraints:
         return result
     
     @staticmethod
-    def combine(*constraints: "PathConstraints") -> "PathConstraints":
+    def combine(constraints: Iterable["PathConstraints"]) -> "PathConstraints":
         """
         Combines constraint sets into a new object, preserving argument and range
         order. Inputs are not modified or retained as mutable lists.
