@@ -35,7 +35,7 @@ jobs:
             - name: Run tests
               run: |
                 set -o pipefail
-                pytest -v -ra --color=no | tee pytest-output.txt
+                pytest -v -ra | tee pytest-output.txt
 
             - name: Publish test summary
               if: always()
@@ -43,7 +43,7 @@ jobs:
                 {
                     if [ -f pytest-output.txt ]; then
                         echo "### Job Summary: Pytest Results"
-                        echo '```text'
+                        echo '```ansi'
                         cat pytest-output.txt
                         echo '```'
                     elif [ -s pip-output.txt ]; then
