@@ -59,6 +59,8 @@ def projectRoot() -> FilePath:
         # that don't include camera server classes.
         return FilePath("deploy/autos")
 
+# region Path Loading
+
 @overload
 def loadPath(autosDir: FilePath, pathFileName: str, /) -> Path: ...
 
@@ -220,6 +222,9 @@ def _buildPathFromJson(
         path.setHandoffMode(handoffMode)
     path.setTankDriveDirection(direction)
     return path
+
+# endregion
+# region Parsing
 
 def _parsePathElements(jsonDict: dict) -> list[PathElement]:
     """
@@ -615,6 +620,9 @@ def loadProjectDefaults(autosDir: FilePath) -> ProjectDefaults:
     except (OSError, json.JSONDecodeError, RuntimeError) as e:
         raise RuntimeError(f"config.json: {e}") from e
 
+# endregion
+# region Helpers
+
 # Renamed for clarity with python's JSONObjects being dicts.
 def _getNestedDict(jsonDict: dict, key: str) -> dict | None:
     val: jsonType = jsonDict.get(key)
@@ -763,3 +771,5 @@ def _readDoubleConstraintValue(
         raise TypeError(f"{primaryKey} must be a finite number")
     
     return parsed
+
+# endregion

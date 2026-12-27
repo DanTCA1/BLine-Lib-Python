@@ -191,6 +191,8 @@ class Follower:
     _directionOverride: DriveDirection | None = None
     _direction: DriveDirection = DriveDirection.FORWARD
     
+    # region Initialization
+    
     def __init__(
         self,
         path: Path,
@@ -340,6 +342,9 @@ class Follower:
             "FollowPath/pathTranslations",
             pathTranslations
         )
+    
+    # endregion
+    # region Execution
     
     def execute(self) -> None:
         if not self._initialized:
@@ -807,6 +812,8 @@ class Follower:
             "FollowPath/eventTriggersFiredCount",
             self._firedEventTriggerCount
         )
+    
+    # endregion
 
     def _stopCommandedMotion(self) -> None:
         zeroSpeeds: ChassisVelocities = ChassisVelocities()
@@ -845,6 +852,8 @@ class Follower:
             self._firedEventTriggerIndices.add(self._eventTriggerElementIndex)
             self._firedEventTriggerCount += 1
             self._eventTriggerElementIndex += 1
+    
+    # region Finished
     
     def isFinished(self) -> bool:
         if not self._initialized: return True
@@ -893,6 +902,8 @@ class Follower:
         )
         
         return finished
+    
+    # endregion
     
     def _rotationSampleAtEnd(self) -> bool:
         return(

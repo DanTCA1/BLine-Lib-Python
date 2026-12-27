@@ -18,6 +18,7 @@ from bline.path import (
     ProjectDefaults,
 )
 
+# region Abstracts
 
 class PathElement(ABC):
     """
@@ -49,6 +50,9 @@ class PathElementConstraint(ABC):
     - `TranslationTargetConstraint` - Constraints for a `TranslationTarget` element
     - `RotationTargetConstraint` - Constraints for a  `RotationTarget` element
     """
+
+# endregion
+# region Elem Constr
 
 @dataclass(frozen=True)
 class WaypointConstraint(PathElementConstraint):
@@ -108,6 +112,9 @@ class RotationTargetConstraint(PathElementConstraint):
     maxVelocityDegPerSec: float
     maxAccelerationDegPerSec2: float
     minVelocityDegPerSec: float = 0.0
+
+# endregion
+# region Path Elements
 
 @dataclass(frozen=True)
 class Waypoint(PathElement):
@@ -406,6 +413,9 @@ class EventTrigger(PathElement):
             A new EventTrigger with the same values
         """
         return replace(self)
+
+# endregion
+# region Path Constr
 
 @dataclass(frozen=True)
 class RangedConstraint:
@@ -830,6 +840,9 @@ class PathConstraints:
             A new PathConstraints with the same values
         """
         return replace(self)
+
+# endregion
+# region Path
 
 class Path:
     """
@@ -2084,3 +2097,5 @@ class Path:
         newPath._tankDriveDirection = self._tankDriveDirection
         
         return newPath
+
+# endregion
