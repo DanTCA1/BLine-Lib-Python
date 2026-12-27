@@ -84,6 +84,9 @@ jobs:
                   python -m pip install --upgrade pip
                   pip install build
 
+            - name: Format README for PyPI
+              run: sed -i -E 's/^> \[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]/> **\1:**/' README.md
+
             - name: Build package
               run: python -m build
 
