@@ -1,8 +1,10 @@
+from __future__ import annotations
+
 import enum
 import math
 from collections.abc import Callable
 from logging import Logger, getLogger
-from typing import Final, Self, cast, final
+from typing import TYPE_CHECKING, Final, Self, cast, final
 
 import wpimath
 from telemetry import TelemetryTable
@@ -18,7 +20,6 @@ from wpimath import (
 from bline._utils import clamp
 from bline.following import (
     DriveType,
-    FollowerSession,
     HolonomicController,
     RotationProgress,
     TankController,
@@ -35,6 +36,9 @@ from bline.path import (
     PreparedPath,
     TranslationTarget,
 )
+
+if TYPE_CHECKING:
+    from bline.following import FollowerSession
 
 
 @final
