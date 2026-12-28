@@ -1,11 +1,13 @@
 """Internal codec for the public `Path` loading API."""
 
+from __future__ import annotations
+
 import json
 import math
 import sys
 from collections.abc import Callable
 from pathlib import Path as FilePath
-from typing import Final, cast, overload
+from typing import TYPE_CHECKING, Final, cast, overload
 
 import wpilib
 from wpimath import Rotation2d, Translation2d
@@ -16,7 +18,6 @@ from bline.path import (
     DriveDirection,
     EventTrigger,
     HandoffMode,
-    Path,
     PathConstraints,
     PathElement,
     ProjectDefaults,
@@ -25,6 +26,9 @@ from bline.path import (
     TranslationTarget,
     Waypoint,
 )
+
+if TYPE_CHECKING:
+    from bline.path import Path
 
 _PATH_CONSTRAINT_KEY_ALIASES: Final[list[list[str]]] = [
     ["max_velocity_meters_per_sec"],
@@ -216,6 +220,8 @@ def _buildPathFromJson(
     
     # Only publish shared defaults after all
     # present fields have been parsed successfully.
+    from bline.path import Path
+
     path: Path = Path(
         elements,
         constraints,
