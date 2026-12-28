@@ -93,7 +93,7 @@ jobs:
 
             - name: Build package
               env:
-              SETUPTOOLS_SCM_PRETEND_VERSION: ${{ steps.scm.outputs.version }}
+                SETUPTOOLS_SCM_PRETEND_VERSION: ${{ steps.scm.outputs.version }}
               run: python -m build
 
             - name: Publish package distributions to PyPI
