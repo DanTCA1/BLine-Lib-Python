@@ -112,7 +112,7 @@ class RotationProgress:
             
             owning: RotationProgress._Segment | None = None
             for segment in self._segments:
-                if segment.targetIndex == i:
+                if segment.targetIndex > i:
                     owning = segment
                     break
             

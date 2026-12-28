@@ -256,7 +256,7 @@ class FollowPathV2(Command):
         
         def withTelemetry(
             self,
-            table: TelemetryTable
+            table: TelemetryTable | None
         ) -> "FollowPathV2.Builder":
             """
             Logs the existing BLine signals under this table in subsequently built

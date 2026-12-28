@@ -964,8 +964,8 @@ class Path:
                         rotationTarget.profiledRotation
                     )
                     
-                    out.append((translationTarget, translationTargetConstraint))
                     out.append((rotationTarget, rotationTargetConstraint))
+                    out.append((translationTarget, translationTargetConstraint))
                 
             else:
                 out.append((element, constraint))

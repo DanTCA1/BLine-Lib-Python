@@ -87,7 +87,7 @@ class Follower:
     def _logTranslations(self, name: str, value: list[Translation2d]) -> None:
         type(self)._translationListLoggingConsumer((name, value))
         if self._telemetry is not None:
-            self._telemetry.log(name, value, element_type=Translation2d.WPIStruct)
+            self._telemetry.log(name, value, element_type=Translation2d)
     
     def withTelemetry(self, telemetry: TelemetryTable | None) -> Self:
         self._requireInactive()
