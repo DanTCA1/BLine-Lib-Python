@@ -7,19 +7,19 @@ if TYPE_CHECKING:
     from . import json_path_codec as JsonPathCodec
     from .drive_direction import DriveDirection as DriveDirection
     from .handoff_mode import HandoffMode as HandoffMode
-    from .path import DefaultGlobalConstraints as DefaultGlobalConstraints
-    from .path import EventTrigger as EventTrigger
     from .path import Path as Path
-    from .path import PathConstraints as PathConstraints
-    from .path import PathElement as PathElement
-    from .path import PathElementConstraint as PathElementConstraint
-    from .path import RangedConstraint as RangedConstraint
-    from .path import RotationTarget as RotationTarget
-    from .path import RotationTargetConstraint as RotationTargetConstraint
-    from .path import TranslationTarget as TranslationTarget
-    from .path import TranslationTargetConstraint as TranslationTargetConstraint
-    from .path import Waypoint as Waypoint
-    from .path import WaypointConstraint as WaypointConstraint
+    from .path_types import DefaultGlobalConstraints as DefaultGlobalConstraints
+    from .path_types import EventTrigger as EventTrigger
+    from .path_types import PathConstraints as PathConstraints
+    from .path_types import PathElement as PathElement
+    from .path_types import PathElementConstraint as PathElementConstraint
+    from .path_types import RangedConstraint as RangedConstraint
+    from .path_types import RotationTarget as RotationTarget
+    from .path_types import RotationTargetConstraint as RotationTargetConstraint
+    from .path_types import TranslationTarget as TranslationTarget
+    from .path_types import TranslationTargetConstraint as TranslationTargetConstraint
+    from .path_types import Waypoint as Waypoint
+    from .path_types import WaypointConstraint as WaypointConstraint
     from .prepared_path import PreparedPath as PreparedPath
     from .project_defaults import ProjectDefaults as ProjectDefaults
 
@@ -46,24 +46,24 @@ __all__ = [
 
 # Map public_name -> (relative_module_path, attribute_name_or_None)
 _LAZY_IMPORTS: dict[str, tuple[str, str | None]] = {
-    "DefaultGlobalConstraints": (".path", "DefaultGlobalConstraints"),
+    "DefaultGlobalConstraints": (".path_types", "DefaultGlobalConstraints"),
     "DriveDirection": (".drive_direction", "DriveDirection"),
-    "EventTrigger": (".path", "EventTrigger"),
+    "EventTrigger": (".path_types", "EventTrigger"),
     "HandoffMode": (".handoff_mode", "HandoffMode"),
     "JsonPathCodec": (".json_path_codec", None),
     "Path": (".path", "Path"),
-    "PathConstraints": (".path", "PathConstraints"),
-    "PathElement": (".path", "PathElement"),
-    "PathElementConstraint": (".path", "PathElementConstraint"),
+    "PathConstraints": (".path_types", "PathConstraints"),
+    "PathElement": (".path_types", "PathElement"),
+    "PathElementConstraint": (".path_types", "PathElementConstraint"),
     "PreparedPath": (".prepared_path", "PreparedPath"),
     "ProjectDefaults": (".project_defaults", "ProjectDefaults"),
-    "RangedConstraint": (".path", "RangedConstraint"),
-    "RotationTarget": (".path", "RotationTarget"),
-    "RotationTargetConstraint": (".path", "RotationTargetConstraint"),
-    "TranslationTarget": (".path", "TranslationTarget"),
-    "TranslationTargetConstraint": (".path", "TranslationTargetConstraint"),
-    "Waypoint": (".path", "Waypoint"),
-    "WaypointConstraint": (".path", "WaypointConstraint"),
+    "RangedConstraint": (".path_types", "RangedConstraint"),
+    "RotationTarget": (".path_types", "RotationTarget"),
+    "RotationTargetConstraint": (".path_types", "RotationTargetConstraint"),
+    "TranslationTarget": (".path_types", "TranslationTarget"),
+    "TranslationTargetConstraint": (".path_types", "TranslationTargetConstraint"),
+    "Waypoint": (".path_types", "Waypoint"),
+    "WaypointConstraint": (".path_types", "WaypointConstraint"),
 }
 
 
