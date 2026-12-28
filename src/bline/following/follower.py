@@ -70,26 +70,26 @@ class Follower:
     _rotationOverrideBehavior: RotationOverrideBehavior = RotationOverrideBehavior.BYPASS_CONSTRAINTS
     
     def _logFloat(self, name: str, value: float) -> None:
-        self._floatLoggingConsumer((name, value))
+        type(self)._floatLoggingConsumer((name, value))
         if self._telemetry is not None:
             self._telemetry.log(name, value)
     
     def _logBoolean(self, name: str, value: bool) -> None:
-        self._booleanLoggingConsumer((name, value))
+        type(self)._booleanLoggingConsumer((name, value))
         if self._telemetry is not None:
             self._telemetry.log(name, value)
     
     def _logPose(self, name: str, value: Pose2d) -> None:
-        self._poseLoggingConsumer((name, value))
+        type(self)._poseLoggingConsumer((name, value))
         if self._telemetry is not None:
             self._telemetry.log(name, value)
 
     def _logTranslations(self, name: str, value: list[Translation2d]) -> None:
-        self._translationListLoggingConsumer((name, value))
+        type(self)._translationListLoggingConsumer((name, value))
         if self._telemetry is not None:
             self._telemetry.log(name, value, element_type=Translation2d.WPIStruct)
     
-    def withTelemetry(self, telemetry: TelemetryTable) -> Self:
+    def withTelemetry(self, telemetry: TelemetryTable | None) -> Self:
         self._requireInactive()
         self._telemetry = telemetry
         return self
@@ -151,14 +151,14 @@ class Follower:
         cls._timestampSupplier = staticmethod(supplier or (lambda: Timer.get_timestamp()))
 
     _sourcePath: Final[Path]
-    _initialized: bool
-    _active: bool
-    _resetPose: bool
+    _initialized: bool = False
+    _active: bool = False
+    _resetPose: bool = False
     _poseSupplier: Final[Callable[[], Pose2d]]
     _robotRelativeSpeedsSupplier: Final[Callable[[], ChassisVelocities]]
     _robotRelativeSpeedsConsumer: Final[Callable[[ChassisVelocities], None]]
-    _shouldFlipPathSupplier: Callable[[], bool]
-    _shouldMirrorPathSupplier: Callable[[], bool]
+    _shouldFlipPathSupplier: Callable[[], bool] | None
+    _shouldMirrorPathSupplier: Callable[[], bool] | None = None
     _poseResetConsumer: Final[Callable[[Pose2d], None]]
     _executionDefaults: PreparedPath.Defaults
     _endTranslationTolerance: float
@@ -167,18 +167,21 @@ class Follower:
     _translationProgress: TranslationProgress
     _eventTriggerElementIndex: int = 0
 
-    _holonomicController: HolonomicController | None
+    _holonomicController: HolonomicController | None = None
     _lastTimestamp: float = 0
     _pathInitStartPose: Pose2d = Pose2d()
     _rotationProgress: RotationProgress
-    _tankController: TankController | None
+    _tankController: TankController | None = None
     _tankFinalHeading: float | None = None
-    _rollingEnd: bool
-    _rollingHandoff: bool
-    _executed: bool
+    _rollingEnd: bool = False
+    _rollingHandoff: bool = False
+    _executed: bool = False
     _currentRotationTargetRad: Rotation2d = Rotation2d()
     _currentRotationTargetInitRad: float = 0
-    _pathElementsWithConstraints: list[tuple[PathElement, PreparedPath.MotionConstraint]]
+    _pathElementsWithConstraints: list[tuple[
+        PathElement,
+        PreparedPath.MotionConstraint | None
+    ]]
 
     _logCounter: int = 0
     _robotTranslations: list[Translation2d]
@@ -196,7 +199,7 @@ class Follower:
         self,
         path: Path,
         config: FollowerSession.Config,
-        shouldFlip: Callable[[], bool],
+        shouldFlip: Callable[[], bool] | None,
         events: Callable[[], FollowerSession.EventRun]
     ) -> None:
         
@@ -244,7 +247,7 @@ class Follower:
         self._resetPose = True
     
     def _requireInactive(self) -> None:
-        if Follower._active:
+        if self._active:
             raise RuntimeError("Cannot modify follower configuration while active")
     
     def initialize(self) -> None:
@@ -271,12 +274,34 @@ class Follower:
         except ValueError as e:
             self._logger.warning("FollowPath: %s", e)
             return
+
+        self._direction: DriveDirection = (
+            self._directionOverride or prepared.direction
+            if self._driveType == DriveType.TANK
+            else DriveDirection.FORWARD
+        )
+        self._executionDefaults = prepared.defaults
+        self._endTranslationTolerance = prepared.translationTolerance
+        self._endRotationTolerance = prepared.rotationToleranceDegrees
+        self._pathElementsWithConstraints = prepared.elements
+        self._rollingEnd = prepared.rollingEnd
+        self._tankFinalHeading = prepared.tankFinalHeading
+        if self._resetPose:
+            if prepared.authoredStart is not None:
+                self._poseResetConsumer(
+                    prepared.authoredStart.pose(self._poseSupplier().rotation())
+                )
+            else:
+                self._logger.warning(
+                    "FollowPath: Pose reset skipped because the path has no authored start"
+                )
         
         # Reset traversal state for a fresh command run.
         self._rotationElementIndex = self._NO_ACTIVE_ROTATION_INDEX
         self._eventTriggerElementIndex = 0
         self._firedEventTriggerIndices.clear()
         self._firedEventTriggerCount = 0
+        self._lastTimestamp = self._timestampSupplier()
         self._pathInitStartPose = self._poseSupplier()
         initialMeasured: ChassisVelocities = self._robotRelativeSpeedsSupplier()
         

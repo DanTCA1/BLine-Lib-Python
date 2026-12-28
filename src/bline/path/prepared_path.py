@@ -83,14 +83,14 @@ class PreparedPath:
         mirrored: bool | None,
         reportWarnings: bool = True
     ) -> Self:
-        if e := source.elementValidationError() is not None:
+        if (e := source.elementValidationError()) is not None:
             raise ValueError(e)
         
         path: Path = source.copy()
         if flipped is not None:
-            path.flipped = flipped
+            path.setFlipped(flipped)
         if mirrored is not None:
-            path.mirrored = mirrored
+            path.setMirrored(mirrored)
         
         settings: ProjectDefaults = Path.currentProjectDefaults()
         defaults: DefaultGlobalConstraints = settings.constraints

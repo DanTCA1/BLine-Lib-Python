@@ -29,7 +29,6 @@ test = [
 
 [tool.pyright]
 reportUnreachable = "warning"
-reportUninitializedInstanceVariable = "warning"
 
 [tool.ruff.lint]
 ignore = ["N999"]

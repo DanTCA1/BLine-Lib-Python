@@ -61,12 +61,12 @@ class FollowerSession:
         self,
         path: Path,
         config: Config,
-        flip: Callable[[], bool],
+        flip: Callable[[], bool] | None,
         events: Callable[[], EventRun]
     ) -> None:
         self._follower = Follower(path, config, flip, events)
     
-    def withTelemetry(self, table: TelemetryTable) -> Self:
+    def withTelemetry(self, table: TelemetryTable | None) -> Self:
         self._follower.withTelemetry(table)
         return self # I'm not sure why only this function returns self
     
@@ -126,7 +126,7 @@ class FollowerSession:
     @classmethod
     def setTimestampSupplier(
         cls,
-        clock: Callable[[], float]
+        clock: Callable[[], float] | None
     ) -> None:
         Follower.setTimestampSupplier(clock)
     

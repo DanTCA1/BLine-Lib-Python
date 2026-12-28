@@ -73,7 +73,7 @@ class RotationProgress:
     _previousPosition: Translation2d
     _segmentIndex: int
     _acceptedS: float
-    _join: _Join
+    _join: _Join | None
     _tailHeading: float | None
     
     def __init__(
@@ -81,13 +81,17 @@ class RotationProgress:
         elements: list[PathElement],
         startPose: Pose2d
     ) -> None:
-        # Extra code because _segments and _frames is mutable
+        # Extra code because _segments and _frames are mutable
         self._segments = []
         self._frames = []
         
         self._initialHeading = startPose.rotation().radians()
-        previousPosition = startPose.translation()
-        previous: Translation2d = previousPosition
+        self._previousPosition = startPose.translation()
+        self._segmentIndex = 0
+        self._acceptedS = 0.0
+        self._join = None
+        self._tailHeading = None
+        previous: Translation2d = self._previousPosition
         s: float = 0.0
         for i, target in enumerate(elements):
             if not isinstance(target, TranslationTarget): continue

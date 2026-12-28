@@ -422,10 +422,15 @@ class Path:
                 translation.translation is None
                 or not math.isfinite(translation.translation.x)
                 or not math.isfinite(translation.translation.y)
-                or translation.intermediateHandoffRadiusMeters is None
-                or translation.handoffMode is None
-                or not math.isfinite(translation.intermediateHandoffRadiusMeters)
-                or translation.intermediateHandoffRadiusMeters < 0
+                or (
+                    translation.intermediateHandoffRadiusMeters is not None
+                    and (
+                        not math.isfinite(
+                            translation.intermediateHandoffRadiusMeters
+                        )
+                        or translation.intermediateHandoffRadiusMeters < 0
+                    )
+                )
             ):
                 return f"Element {i} has an invalid translation target or handoff distance"
             
@@ -986,7 +991,7 @@ class Path:
                 lambda r: Rotation2d(r.radians() - math.pi)
             )
                 
-            self.flipped = flipped
+            self._flipped = flipped
         
         return self
     
@@ -1007,7 +1012,7 @@ class Path:
                 lambda r: FlippingUtil.mirrorFieldRotation(r)
             )
                 
-            self.mirrored = mirrored
+            self._mirrored = mirrored
         
         return self
     

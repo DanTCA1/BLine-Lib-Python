@@ -40,13 +40,16 @@ class TranslationProgress:
         errorMeters: float
         leftNormal: Translation2d
     
-    _elements: Final[list[tuple[PathElement, PreparedPath.MotionConstraint]]]
+    _elements: Final[list[tuple[
+        PathElement,
+        PreparedPath.MotionConstraint | None
+    ]]]
     _origin: Final[Translation2d]
     _index: int
     
     def __init__(
         self,
-        elements: list[tuple[PathElement, PreparedPath.MotionConstraint]],
+        elements: list[tuple[PathElement, PreparedPath.MotionConstraint | None]],
         start: Pose2d
     ) -> None:
         self._elements = elements

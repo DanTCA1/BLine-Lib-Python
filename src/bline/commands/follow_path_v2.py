@@ -198,8 +198,8 @@ class FollowPathV2(Command):
         """
         _drive: Final[Subsystem]
         _config: Final[FollowerSession.Config]
-        _shouldFlip: Callable[[], bool]
-        _telemetry: TelemetryTable
+        _shouldFlip: Callable[[], bool] | None = None
+        _telemetry: TelemetryTable | None = None
         
         def __init__(
             self,
