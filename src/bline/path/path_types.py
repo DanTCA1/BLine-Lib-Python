@@ -483,13 +483,21 @@ class PathConstraints:
     to a specific path. Constraints can be set as single values (applying to the
     entire path) or as ranged constraints (applying to specific sections).
     
-    Uses a fluent API for easy configuration:
+    Supports both a fluent (method-chaining) and keyword-argument API:
     ```python
+    # Fluent style
     constraints: PathConstraints = (
         PathConstraints()
         .setMaxVelocityMetersPerSec(3.0)
         .setMaxAccelerationMetersPerSec2(2.0)
         .setEndTranslationToleranceMeters(0.05)
+    )
+    
+    # Keyword-argument style
+    constraints: PathConstraints = PathConstraints(
+        maxVelocityMetersPerSec=3.0,
+        maxAccelerationMetersPerSec2=2.0,
+        endTranslationToleranceMeters=0.05
     )
     ```
     """
@@ -503,22 +511,44 @@ class PathConstraints:
     endTranslationToleranceMeters: float | None = None
     endRotationToleranceDeg: float | None = None
     
-    
+    def __init__(
+        self,
+        maxVelocityMetersPerSec: float | Iterable[RangedConstraint] | None = None,
+        maxAccelerationMetersPerSec2: float | Iterable[RangedConstraint] | None = None,
+        maxVelocityDegPerSec: float | Iterable[RangedConstraint] | None = None,
+        maxAccelerationDegPerSec2: float | Iterable[RangedConstraint] | None = None,
+        minVelocityMetersPerSec: float | Iterable[RangedConstraint] | None = None,
+        minVelocityDegPerSec: float | Iterable[RangedConstraint] | None = None,
+        endTranslationToleranceMeters: float | None = None,
+        endRotationToleranceDeg: float | None = None
+    ) -> None:
+        self.maxVelocityMetersPerSec = self._toRanges(maxVelocityMetersPerSec)
+        self.maxAccelerationMetersPerSec2 = self._toRanges(maxAccelerationMetersPerSec2)
+        self.maxVelocityDegPerSec = self._toRanges(maxVelocityDegPerSec)
+        self.maxAccelerationDegPerSec2 = self._toRanges(maxAccelerationDegPerSec2)
+        self.minVelocityMetersPerSec = self._toRanges(minVelocityMetersPerSec)
+        self.minVelocityDegPerSec = self._toRanges(minVelocityDegPerSec)
+        self.endTranslationToleranceMeters = endTranslationToleranceMeters
+        self.endRotationToleranceDeg = endRotationToleranceDeg
+
     # Extra helper method for the python inline overloads
     @staticmethod
     def _toRanges(
-        value: float | Iterable[RangedConstraint]
-    ) -> tuple[RangedConstraint, ...]:
+        value: float | Iterable[RangedConstraint] | None
+    ) -> tuple[RangedConstraint, ...] | None:
         
         if isinstance(value, (int, float)):
             return (RangedConstraint(value, 0, sys.maxsize),)
+        
+        if value is None:
+            return None
         
         else:
             return tuple(value)
 
     def setMaxVelocityMetersPerSec(
         self,
-        value: float | Iterable[RangedConstraint]
+        value: float | Iterable[RangedConstraint] | None
     ) -> Self:
         """Sets the maximum translational velocity constraints.
 
@@ -534,7 +564,7 @@ class PathConstraints:
     
     def setMaxAccelerationMetersPerSec2(
         self,
-        value: float | Iterable[RangedConstraint]
+        value: float | Iterable[RangedConstraint] | None
     ) -> Self:
         """
         Sets the maximum translational acceleration constraints.
@@ -551,7 +581,7 @@ class PathConstraints:
     
     def setMaxVelocityDegPerSec(
         self,
-        value: float | Iterable[RangedConstraint]
+        value: float | Iterable[RangedConstraint] | None
     ) -> Self:
         """
         Sets the maximum rotational velocity constraints.
@@ -568,7 +598,7 @@ class PathConstraints:
 
     def setMaxAccelerationDegPerSec2(
         self,
-        value: float | Iterable[RangedConstraint]
+        value: float | Iterable[RangedConstraint] | None
     ) -> Self:
         """
         Sets the maximum rotational acceleration constraints.
@@ -585,7 +615,7 @@ class PathConstraints:
 
     def setMinVelocityMetersPerSec(
         self,
-        value: float | Iterable[RangedConstraint]
+        value: float | Iterable[RangedConstraint] | None
     ) -> Self:
         """
         Sets the minimum translational velocity constraints.
@@ -606,7 +636,7 @@ class PathConstraints:
 
     def setMinVelocityDegPerSec(
         self,
-        value: float | Iterable[RangedConstraint]
+        value: float | Iterable[RangedConstraint] | None
     ) -> Self:
         """
         Sets the minimum rotational velocity constraints.
@@ -625,7 +655,7 @@ class PathConstraints:
         return self
     
     
-    def setEndTranslationToleranceMeters(self, value: float) -> Self:
+    def setEndTranslationToleranceMeters(self, value: float | None) -> Self:
         """
         Sets the translation tolerance for path completion.
 
@@ -637,7 +667,7 @@ class PathConstraints:
         self.endTranslationToleranceMeters = value
         return self
     
-    def setEndRotationToleranceDeg(self, value: float) -> Self:
+    def setEndRotationToleranceDeg(self, value: float | None) -> Self:
         """
         Sets the rotation tolerance for path completion.
 
@@ -659,13 +689,15 @@ class PathConstraints:
 
         ```python
         intake: PathConstraints = (
-            PathConstraints()
-            .setMaxVelocityMetersPerSec(1.5)
-            .setMaxAccelerationMetersPerSec2(2.0)
+            PathConstraints(
+                maxVelocityMetersPerSec=1.5,
+                maxAccelerationMetersPerSec2=2.0
+            )
         )
         transit: PathConstraints = (
-            PathConstraints()
-            .setMaxVelocityMetersPerSec(4.0)
+            PathConstraints(
+                maxVelocityMetersPerSec=4.0
+            )
         )
         path.setPathConstraints(
             PathConstraints.combine(
@@ -734,8 +766,8 @@ class PathConstraints:
         section overrides before a whole-path fallback:
 
         ```python
-        slow: PathConstraints = PathConstraints().setMaxVelocityMetersPerSec(1.5)
-        cruise: PathConstraints = PathConstraints().setMaxVelocityMetersPerSec(4.0)
+        slow: PathConstraints = PathConstraints(maxVelocityMetersPerSec=1.5)
+        cruise: PathConstraints = PathConstraints(maxVelocityMetersPerSec=4.0)
         limits: PathConstraints = PathConstraints.combine(slow.inRange(1, 3), cruise)
         # Speed is 1.5 m/s at ordinals 1-3 and 4.0 m/s elsewhere.
         # Reversing the arguments would make cruise win everywhere.
