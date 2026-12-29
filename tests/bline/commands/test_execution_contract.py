@@ -9,12 +9,7 @@ from dataclasses import dataclass
 import commands2
 import pytest
 from commands2 import CommandScheduler, Subsystem
-from telemetry import (
-    DiscardTelemetryBackend,
-    MockTelemetryBackend,
-    TelemetryRegistry,
-    TelemetryTable,
-)
+from telemetry import DiscardTelemetryBackend, MockTelemetryBackend, TelemetryRegistry
 from wpilib import EventLoop
 from wpimath import ChassisVelocities, PIDController, Pose2d, Rotation2d
 

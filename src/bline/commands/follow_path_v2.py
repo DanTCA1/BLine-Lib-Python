@@ -177,9 +177,9 @@ class FollowPathV2(Command):
         FollowerSession.setFloatLoggingConsumer(consumer)
     
     @classmethod
-    def _setTimestampSupplier(
+    def setTimestampSupplier(
         cls,
-        supplier: Callable[[], float]
+        supplier: Callable[[], float] | None
     ) -> None:
         """
         Internal debug method for running tests within a controlled time environment.
