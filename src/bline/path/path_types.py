@@ -768,7 +768,7 @@ class PathConstraints:
         ```python
         slow: PathConstraints = PathConstraints(maxVelocityMetersPerSec=1.5)
         cruise: PathConstraints = PathConstraints(maxVelocityMetersPerSec=4.0)
-        limits: PathConstraints = PathConstraints.combine(slow.inRange(1, 3), cruise)
+        limits: PathConstraints = PathConstraints.combine([slow.inRange(1, 3), cruise])
         # Speed is 1.5 m/s at ordinals 1-3 and 4.0 m/s elsewhere.
         # Reversing the arguments would make cruise win everywhere.
         ```
@@ -787,9 +787,6 @@ class PathConstraints:
         Raises:
             TypeError if the array or an entry is None
         """
-        
-        if not constraints:
-            raise TypeError("At least one PathConstraints must be provided")
         
         result: PathConstraints = PathConstraints()
         for source in constraints:

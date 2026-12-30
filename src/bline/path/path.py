@@ -733,8 +733,8 @@ class Path:
         if minValue > maxValue:
             if reportWarnings:
                 self._logger.warning(
-                    f"Path constraint conflict for {label} at ordinal {ordinal}:",
-                    f"minimum {minValue} exceeds maximum {maxValue}; using global",
+                    f"Path constraint conflict for {label} at ordinal {ordinal}: "
+                    f"minimum {minValue} exceeds maximum {maxValue}; using global "
                     f"default {globalMaxValue} and disabling the minimum baseline"
                 )
             
