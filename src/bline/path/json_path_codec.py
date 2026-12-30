@@ -120,8 +120,8 @@ def loadPath(
         jsonData: dict = _jsonDict(json.loads(fileContent), "path")
         config: ProjectDefaults = loadProjectDefaults(autosDir)
         return _buildPathFromJson(jsonData, config.constraints, config.handoffMode)
-    except (OSError, json.JSONDecodeError, RuntimeError) as e:
-        raise RuntimeError(f"{pathFileName}: {e}") from e
+    except (OSError, json.JSONDecodeError, RuntimeError, TypeError, ValueError, KeyError) as e:
+        raise ValueError(f"{pathFileName}: {e}") from e
 
 # This function has been renamed to buildPathFromJson for clarity with loadPath.
 def buildPathFromJson(
@@ -188,7 +188,7 @@ def _buildPathFromJson(
     constraints: PathConstraints = _parsePathConstraints(jsonDict)
     handoffMode: HandoffMode | None = _readHandoffMode(
         jsonDict.get("handoff_mode"),
-        "Handoff_mode"
+        "handoff_mode"
     )
     direction: DriveDirection = DriveDirection.FORWARD
     
@@ -317,14 +317,14 @@ def _translation(jsonDict: dict, context: str) -> TranslationTarget:
     
 def _rotation(jsonDict: dict, context: str) -> RotationTarget:
     profiled: jsonType = jsonDict.get("profiled_rotation")
-    if not isinstance(profiled, bool):
+    if profiled is not None and not isinstance(profiled, bool):
         raise TypeError(f"{context}.profiled_rotation must be a boolean")
     
     tRatio: float | None = _optionalNumber(jsonDict, "t_ratio", context)
     return RotationTarget(
         Rotation2d(_number(jsonDict, "rotation_radians", context)),
         tRatio if tRatio is not None else 0.5,
-        profiled
+        profiled or False
     )
     
 # Renamed for clarity with python's JSONObjects being dicts.
@@ -356,11 +356,11 @@ def _readHandoffMode(value: jsonType | None, context: str) -> HandoffMode | None
     if isinstance(value, str):
         try:
             return HandoffMode[value.upper()]
-        except ValueError:
+        except KeyError:
             # report with the field context below
             pass
     
-    raise TypeError(f"{context} must be radius or progress")
+    raise ValueError(f"{context} must be radius or progress")
 
 def _parsePathConstraints(jsonDict: dict) -> PathConstraints:
     """
@@ -562,6 +562,8 @@ def _parseConstraint(
     """
     
     arrObj: jsonType | None = _lookupValueByKeys(constraintJson, rootJson, key)
+    if arrObj is None:
+        return
     if not isinstance(arrObj, list):
         raise TypeError(f"constraints.{key} must be an array")
     if len(arrObj) == 0:
@@ -575,11 +577,11 @@ def _parseConstraint(
         startOrdinal: int | None = _toInt(rcJson.get("start_ordinal"))
         endOrdinal: int | None = _toInt(rcJson.get("end_ordinal"))
         if value is None or not math.isfinite(value):
-            raise TypeError(f"{context}.value must be a finite number")
+            raise ValueError(f"{context}.value must be a finite number")
         if startOrdinal is None:
-            raise TypeError(f"{context}.start_ordinal must be an integer")
+            raise ValueError(f"{context}.start_ordinal must be an integer")
         if endOrdinal is None:
-            raise TypeError(f"{context}.end_ordinal must be an integer")
+            raise ValueError(f"{context}.end_ordinal must be an integer")
         rangedConstraintList.append(RangedConstraint(value, startOrdinal, endOrdinal))
     
     if rangedConstraintList:
@@ -624,7 +626,7 @@ def loadProjectDefaults(autosDir: FilePath) -> ProjectDefaults:
                 _getNestedDict(jsonDict, "kinematic_constraints"),
                 jsonDict,
                 "default_handoff_mode"
-            ) or None,
+            ),
             "default_handoff_mode"
         ) or HandoffMode.RADIUS
         
