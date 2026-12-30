@@ -282,7 +282,7 @@ def testV2EventsDispatchWhileCustomButtonLoopIsActiveAndOutliveTheFollower(env):
 
 def testPerCommandOptionsAndDynamicFlipDoNotLeakOrAccumulate(env):
     robot = Robot()
-    flip = {"flip": True}
+    flip = True
     samples = 0
     
     path = Path([
@@ -291,9 +291,9 @@ def testPerCommandOptionsAndDynamicFlipDoNotLeakOrAccumulate(env):
     ])
     
     def flipMethod() -> bool:
-        nonlocal samples
+        nonlocal samples, flip
         samples += 1
-        return flip["flip"]
+        return flip
     
     builder = v2(robot).withShouldFlip(flipMethod)
     reset = builder.build(path).withPoseReset().withShouldMirror(lambda: True)
@@ -306,7 +306,7 @@ def testPerCommandOptionsAndDynamicFlipDoNotLeakOrAccumulate(env):
     assert firstReset == robot.pose, "Repeated execution must not apply another reflection"
     
     reset.end(True)
-    flip.update({"flip": False})
+    flip = False
     reset.initialize()
     assert robot.pose.x == pytest.approx(1.0)
     assert FlippingUtil.fieldSizeY - 2 == pytest.approx(robot.pose.y)
