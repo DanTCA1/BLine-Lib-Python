@@ -276,7 +276,7 @@ def _parsePathElements(jsonDict: dict) -> list[PathElement]:
             key: jsonType = element.get("lib_key")
             if not isinstance(key, str):
                 raise TypeError(f"{context}.lib_key must be a string")
-            tRatio: float | None = _optionalNumber(jsonDict, "t_ratio", context)
+            tRatio: float | None = _optionalNumber(element, "t_ratio", context)
             elements.append(EventTrigger(
                 tRatio if tRatio is not None else 0.5,
                 key

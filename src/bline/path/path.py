@@ -53,15 +53,15 @@ class Path:
     Paths can be created programmatically or loaded from JSON files:
     ```python
         # Programmatic path creation
-        path: Path = Path(
+        path: Path = Path([
             Waypoint(Pose2d(1, 1, Rotation2d.from_degrees(0))),
             TranslationTarget(2, 2),
             RotationTarget(Rotation2d.from_degrees(90), 0.5),
             Waypoint(Pose2d(3, 1, Rotation2d.from_degrees(180)))
-        )
+        ])
 
         # Load from JSON file
-        path = Path("myPath")  # loads from deploy/autos/paths/myPath.json
+        path = Path.fromJsonFile("myPath")  # loads from deploy/autos/paths/myPath.json
     ```
 
     ## Alliance Flipping
@@ -223,7 +223,7 @@ class Path:
         pathFileName_or_None: str | None = None
     ) -> Self:
         """
-        Loads a Path from a JSON file in the default project root directory.
+        Loads a Path from a JSON file.
 
         Args:
             autosDir_or_pathFileName: The directory containing the JSON file,
