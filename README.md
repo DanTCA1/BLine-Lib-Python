@@ -45,7 +45,7 @@ pip install Bline-Lib
 ## Quick Start
 
 ```python
-from bline.command import FollowPathV2
+from bline.commands import FollowPathV2
 from bline.following import DriveType
 from bline.path import Path
 from wpimath import PIDController
