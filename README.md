@@ -1,7 +1,7 @@
 <h1 align="center">BLine-Lib-Python</h1>
 
 <p align="center">
-  <a href="https://github.com/DanTCA1/BLine-Lib-Python/releases"><img src="https://img.shields.io/github/v/release/dantca1/BLine-Lib-Python?include_prereleases&sort=semver&filter=2026.*&color=green" alt="Latest 2026 release"></a>
+  <a href="https://github.com/DanTCA1/BLine-Lib-Python/releases"><img src="https://img.shields.io/github/v/release/dantca1/BLine-Lib-Python?include_prereleases&sort=semver&filter=v2026.*&color=green" alt="Latest 2026 release"></a>
   <a href="https://github.com/DanTCA1/BLine-Lib-Python/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-BSD--3--Clause-0f766e" alt="BSD 3-Clause License"></a>
 </p>
 
@@ -13,6 +13,7 @@ and rapid empirical testing in time-constrained build-season environments.
 
 > [!IMPORTANT]
 > This is **BLine-Lib-Python** backported for **WPILib 2026 and Python 3.10 - 3.14**.
+> Other releases, including 2027 prereleases, are listed in the [PyPI version history](https://pypi.org/project/BLine-Lib/#history).
 > Expect instability or functional issues that may not be resolved.
 
 **Quick links**
