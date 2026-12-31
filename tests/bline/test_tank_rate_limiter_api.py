@@ -1,7 +1,7 @@
 import math
 
 import pytest
-from wpimath import ChassisVelocities
+from wpimath.kinematics import ChassisSpeeds as ChassisVelocities
 
 from bline.following import TankRateLimiter
 from bline.path import DriveDirection

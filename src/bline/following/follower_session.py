@@ -2,11 +2,12 @@ import enum
 from abc import ABC, abstractmethod
 from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Final, Self, final
+from typing import Final, final
 
-from telemetry import TelemetryTable
-from wpilib import Alliance, MatchState
-from wpimath import ChassisVelocities, PIDController, Pose2d, Translation2d
+from wpilib import DriverStation
+from wpimath.controller import PIDController
+from wpimath.geometry import Pose2d, Translation2d
+from wpimath.kinematics import ChassisSpeeds as ChassisVelocities
 
 from bline.following import DriveType, Follower
 from bline.path import DriveDirection, Path
@@ -66,10 +67,6 @@ class FollowerSession:
     ) -> None:
         self._follower = Follower(path, config, flip, events)
     
-    def withTelemetry(self, table: TelemetryTable | None) -> Self:
-        self._follower.withTelemetry(table)
-        return self # I'm not sure why only this function returns self
-    
     def withPoseReset(self) -> None:
         self._follower.withPoseReset()
         
@@ -106,7 +103,7 @@ class FollowerSession:
     
     @classmethod
     def redAlliance(cls) -> bool:
-        return MatchState.get_alliance() == Alliance.RED
+        return DriverStation.getAlliance() == DriverStation.Alliance.kRed
     
     @classmethod
     def overrideRotation(

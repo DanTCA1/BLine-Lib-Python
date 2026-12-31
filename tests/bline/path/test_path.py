@@ -1,7 +1,7 @@
 from typing import cast
 
 import pytest
-from wpimath import Pose2d, Rotation2d, Translation2d
+from wpimath.geometry import Pose2d, Rotation2d, Translation2d
 
 from bline.path import (
     DefaultGlobalConstraints,
@@ -65,7 +65,7 @@ def testReorderingRejectsLostOrDuplicatedElementsWithoutChangingThePath():
 
 def testAuthoredStartNeverUsesTheDestinationAndMatchesExecutionResetHeading():
     for p in [
-        path(Waypoint.fromXY(4.0, 3.0, Rotation2d.from_degrees(90))),
+        path(Waypoint.fromXY(4.0, 3.0, Rotation2d.fromDegrees(90))),
         path(RotationTarget(Rotation2d(), 0.5), TranslationTarget.fromXY(4.0, 3.0)),
         path(EventTrigger(0.2, "intake"), TranslationTarget.fromXY(4.0, 3.0))
     ]:
@@ -75,9 +75,9 @@ def testAuthoredStartNeverUsesTheDestinationAndMatchesExecutionResetHeading():
     
     p = path(
         TranslationTarget.fromXY(1.0, 2.0),
-        Waypoint.fromXY(4.0, 3.0, Rotation2d.from_degrees(90))
+        Waypoint.fromXY(4.0, 3.0, Rotation2d.fromDegrees(90))
     )
-    fallback = Rotation2d.from_degrees(30.0)
+    fallback = Rotation2d.fromDegrees(30.0)
     
     assert p.getStartPose(fallback) == Pose2d(1.0, 2.0, fallback)
     assert (
@@ -87,7 +87,7 @@ def testAuthoredStartNeverUsesTheDestinationAndMatchesExecutionResetHeading():
             PreparedPath.create(p, None, None).authoredStart
         ).pose(fallback)
     )
-    p.setElement(0, Waypoint.fromXY(1.0, 2.0, Rotation2d.from_degrees(15.0)))
+    p.setElement(0, Waypoint.fromXY(1.0, 2.0, Rotation2d.fromDegrees(15.0)))
     p.setFlipped(True).setMirrored(True)
     first = cast(Waypoint, p.getPathElements()[0])
     assert (
@@ -100,10 +100,10 @@ def testAuthoredStartNeverUsesTheDestinationAndMatchesExecutionResetHeading():
 
 def testGetTranslationsReturnsTranslationVerticesExpandingWaypoints():
     p = path(
-        Waypoint.fromPose(Pose2d(0.0, 0.0, Rotation2d.from_degrees(45.0))),
-        RotationTarget(Rotation2d.from_degrees(90.0), 0.5),
+        Waypoint.fromPose(Pose2d(0.0, 0.0, Rotation2d.fromDegrees(45.0))),
+        RotationTarget(Rotation2d.fromDegrees(90.0), 0.5),
         TranslationTarget(Translation2d(1.0, 0.0)),
-        Waypoint.fromPose(Pose2d(2.0, 0.0, Rotation2d.from_degrees(180.0)))
+        Waypoint.fromPose(Pose2d(2.0, 0.0, Rotation2d.fromDegrees(180.0)))
     )
     
     assert (
@@ -120,6 +120,6 @@ def testGetTranslationsHandlesSinglePointAndInvalidPath():
     
     assert singlePoint.getTranslations() == [Translation2d(2.0, 3.0)]
     
-    invalid = path(RotationTarget(Rotation2d.from_degrees(90.0), 0.5))
+    invalid = path(RotationTarget(Rotation2d.fromDegrees(90.0), 0.5))
     assert not invalid.isValid()
     assert invalid.getTranslations() == []

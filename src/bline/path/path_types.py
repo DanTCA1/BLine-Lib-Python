@@ -5,7 +5,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass, replace
 from typing import Self
 
-from wpimath import Pose2d, Rotation2d, Translation2d
+from wpimath.geometry import Pose2d, Rotation2d, Translation2d
 
 from bline.path import HandoffMode
 
@@ -120,13 +120,13 @@ class Waypoint(PathElement):
     Multiple constructors are provided for convenience:
     ```python
     # From Pose2d
-    Waypoint.fromPose(Pose2d(1, 2, Rotation2d.from_degrees(90)))
+    Waypoint.fromPose(Pose2d(1, 2, Rotation2d.fromDegrees(90)))
     
     # With custom handoff radius
-    Waypoint.fromPose(Pose2d(1, 2, Rotation2d.from_degrees(90)), handoffRadius=0.3)
+    Waypoint.fromPose(Pose2d(1, 2, Rotation2d.fromDegrees(90)), handoffRadius=0.3)
     
     # From individual components
-    Waypoint.fromTranslation(Translation2d(1, 2), Rotation2d.from_degrees(90))
+    Waypoint.fromTranslation(Translation2d(1, 2), Rotation2d.fromDegrees(90))
     
     # With profiled rotation disabled
     Waypoint.fromPose(pose, profiledRotation=False)

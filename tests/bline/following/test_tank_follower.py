@@ -1,15 +1,10 @@
 import math
 
 import pytest
-from wpimath import (
-    ChassisVelocities,
-    PIDController,
-    Pose2d,
-    Rotation2d,
-    Translation2d,
-    Twist2d,
-    angle_modulus,
-)
+from wpimath import angleModulus
+from wpimath.controller import PIDController
+from wpimath.geometry import Pose2d, Rotation2d, Translation2d, Twist2d
+from wpimath.kinematics import ChassisSpeeds as ChassisVelocities
 
 from bline.following import DriveType, Follower, FollowerSession, TankController
 from bline.path import (
@@ -96,11 +91,11 @@ class Rig:
         previous: ChassisVelocities = self.output
         self.seconds += 0.02
         follower.execute()
-        self.pose = self.pose + Twist2d(
+        self.pose = self.pose.exp(Twist2d(
             (previous.vx + self.output.vx) * 0.01,
             0,
             (previous.omega + self.output.omega) * 0.01,
-        ).exp()
+        ))
 
 @pytest.fixture(autouse=True)
 def setup_and_teardown():
@@ -128,7 +123,7 @@ def testTravelsInTheSelectedDirectionThenStopsAndAlignsTheFinalBodyHeading(
         Rotation2d(math.pi if direction == DriveDirection.BACKWARD else 0.0)
     ))
     follower = rig.follower(Path(
-        [Waypoint.fromPose(Pose2d(3.0, 0.0, Rotation2d.from_degrees(90)))],
+        [Waypoint.fromPose(Pose2d(3.0, 0.0, Rotation2d.fromDegrees(90)))],
         constraints()
     ))
     follower.withTankDriveDirection(direction)
@@ -238,7 +233,7 @@ def testForwardSpeedRequestIsScaledByTheCosineOfTheHeadingError():
     ), "BACKWARD travel scales the same way, with the sign reversed"
 
 def testDoesNotDriveForwardWhileFacingMoreThanNinetyDegreesFromTheRequestedDirection():
-    rig = Rig(Pose2d(0.0, 0.0, Rotation2d.from_degrees(180)))
+    rig = Rig(Pose2d(0.0, 0.0, Rotation2d.fromDegrees(180)))
     follower = rig.follower(Path(
         [Waypoint.fromPose(Pose2d(3.0, 0.0, Rotation2d()))],
         constraints()
@@ -249,7 +244,7 @@ def testDoesNotDriveForwardWhileFacingMoreThanNinetyDegreesFromTheRequestedDirec
         if follower.isFinished():
             break
         
-        errorBefore = abs(angle_modulus(0 - rig.pose.rotation().radians()))
+        errorBefore = abs(angleModulus(0 - rig.pose.rotation().radians()))
         rig.step(follower)
         if errorBefore > math.pi / 2 + 1e-3:
             sawTurnInPlace = True
@@ -267,8 +262,8 @@ def testIntermediateHeadingsDoNotSteerTankAndRollingExitDoesNotStopForFinalHeadi
     path = Path(
         [
             TranslationTarget(Translation2d()),
-            RotationTarget(Rotation2d.from_degrees(150), 0.5),
-            Waypoint.fromPose(Pose2d(3.0, 0.0, Rotation2d.from_degrees(90.0)))
+            RotationTarget(Rotation2d.fromDegrees(150), 0.5),
+            Waypoint.fromPose(Pose2d(3.0, 0.0, Rotation2d.fromDegrees(90.0)))
         ],
         constraints().setMinVelocityMetersPerSec(1)
     )
@@ -397,7 +392,7 @@ def testArrivalUsesPoseToleranceWithoutWaitingForMeasuredSpeedOrResettingPidStat
     Follower.setTimestampSupplier(lambda: rig.seconds)
     
     follower = Follower(
-        Path([Waypoint.fromPose(Pose2d(2.0, 0.0, Rotation2d.from_degrees(90)))]),
+        Path([Waypoint.fromPose(Pose2d(2.0, 0.0, Rotation2d.fromDegrees(90)))]),
         FollowerSession.Config(
             driveType,
             rig.getPose,
@@ -431,7 +426,7 @@ def testArrivalUsesPoseToleranceWithoutWaitingForMeasuredSpeedOrResettingPidStat
     assert translation.resets == 1
     assert crossTrack.resets == 1
     
-    rig.pose = Pose2d(2.0, 0.0, Rotation2d.from_degrees(90))
+    rig.pose = Pose2d(2.0, 0.0, Rotation2d.fromDegrees(90))
     rig.seconds += 0.02
     follower.execute()
     assert (

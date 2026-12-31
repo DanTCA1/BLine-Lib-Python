@@ -9,12 +9,12 @@ description = "Official Python port of the Java BLine-Lib point-to-point path pl
 readme = "README.md"
 license = "BSD-3-Clause"
 license-files = ["LICENSE"]
-requires-python = ">=3.12, <3.16"
+requires-python = ">=3.10, <3.15"
 
 dependencies = [
-    "robotpy>=2027.0.0a0,<2028.0.0",
+    "robotpy>=2026.0.0,<2027.0.0",
     
-    "robotpy-commands-v2>=2027.0.0a0,<2028.0.0"
+    "robotpy-commands-v2>=2026.0.0,<2027.0.0"
 ]
 
 [project.urls]

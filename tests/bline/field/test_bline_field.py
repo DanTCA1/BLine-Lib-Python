@@ -1,6 +1,6 @@
 import pytest
 from wpilib import Field2d
-from wpimath import Translation2d
+from wpimath.geometry import Translation2d
 
 from bline.field import BLineField
 from bline.path import DefaultGlobalConstraints, Path, PathElement, TranslationTarget
@@ -27,7 +27,7 @@ def testDrawPathRotatesDisplayPosesTowardTheNextVertex():
     )
     
     objectName = BLineField.drawPath(field, "MyPath", p)
-    poses = field.get_object(objectName).get_poses()
+    poses = field.getObject(objectName).getPoses()
     
     assert objectName == "MyPathTrajectory"
     assert len(poses) == 3
@@ -47,7 +47,7 @@ def testDrawPathSkipsCoincidentPointsWhenChoosingDisplayDirection():
     )
     
     objectName = BLineField.drawPath(field, "MyPath", p)
-    poses = field.get_object(objectName).get_poses()
+    poses = field.getObject(objectName).getPoses()
     
     assert len(poses) == 3
     assert poses[0].rotation().degrees() == pytest.approx(90.0)
@@ -73,11 +73,11 @@ def testAutomaticallyNamedPathsAreUniqueForAField():
     assert secondName == "BLinePath1Trajectory"
     assert (
         firstPath.getTranslations()
-        == [pos.translation() for pos in field.get_object(firstName).get_poses()]
+        == [pos.translation() for pos in field.getObject(firstName).getPoses()]
     )
     assert (
         secondPath.getTranslations()
-        == [pos.translation() for pos in field.get_object(secondName).get_poses()]
+        == [pos.translation() for pos in field.getObject(secondName).getPoses()]
     )
 
 def testAutomaticallyNamedPathReusesNameForSamePathInstance():
@@ -94,7 +94,7 @@ def testAutomaticallyNamedPathReusesNameForSamePathInstance():
     assert firstName == secondName
     assert (
         [Translation2d(0.0, 0.0), Translation2d(2.0, 0.0)]
-        == [pos.translation() for pos in field.get_object(firstName).get_poses()]
+        == [pos.translation() for pos in field.getObject(firstName).getPoses()]
     )
 
 def testExplicitNamesAppendTrajectorySuffixOnce():
@@ -122,7 +122,7 @@ def testExplicitNameReuseUpdatesTheSameDisplaySlot():
     assert firstName == secondName
     assert (
         secondPath.getTranslations()
-        == [pos.translation() for pos in field.get_object(firstName).get_poses()]
+        == [pos.translation() for pos in field.getObject(firstName).getPoses()]
     )
 
 def testRejectsInvalidInputs():

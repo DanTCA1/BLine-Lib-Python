@@ -1,7 +1,8 @@
 import math
 from typing import final
 
-from wpimath import ChassisVelocities, Rotation2d
+from wpimath.geometry import Rotation2d
+from wpimath.kinematics import ChassisSpeeds as ChassisVelocities
 
 from bline.following import HolonomicRateLimiter
 from bline.path import PreparedPath
@@ -21,7 +22,7 @@ class HolonomicController:
         measured: ChassisVelocities,
         heading: Rotation2d
     ) -> None:
-        self._command = measured.to_field_relative(heading)
+        self._command = ChassisVelocities.fromRobotRelativeSpeeds(measured, heading)
     
     def limit(
         self,
@@ -61,7 +62,7 @@ class HolonomicController:
         self,
         heading: Rotation2d
     ) -> ChassisVelocities:
-        return self._command.to_robot_relative(heading)
+        return ChassisVelocities.fromFieldRelativeSpeeds(self._command, heading)
     
     def stop(self) -> None:
         self._command = ChassisVelocities()

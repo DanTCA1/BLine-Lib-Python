@@ -4,9 +4,11 @@ BLine paths are polylines, so a path can be displayed directly from
 `Path.getTranslations()`.
 
 ```python
+from wpilib import Field2d, SmartDashboard
+
 field = Field2d()
-# Periodically publish using the robot's WPILib TelemetryTable:
-table.log("Field", field)
+# Publish once during robot setup; Field2d updates its NetworkTables data.
+SmartDashboard.putData("Field", field)
 
 BLineField.drawPath(field, scoreTwoPath)
 BLineField.drawPath(field, "Leave", leavePath)
@@ -32,7 +34,7 @@ import weakref
 from typing import Final, overload
 
 from wpilib import Field2d
-from wpimath import Pose2d, Rotation2d, Translation2d
+from wpimath.geometry import Pose2d, Rotation2d, Translation2d
 
 from bline.path import Path
 
@@ -96,7 +98,7 @@ def drawPath(
         objectName = objectName_or_path
     
     trajectoryObjectName: str = _toTrajectoryObjectName(objectName)
-    field.get_object(trajectoryObjectName).set_poses(_toPoses(path.getTranslations()))
+    field.getObject(trajectoryObjectName).setPoses(_toPoses(path.getTranslations()))
     return trajectoryObjectName
 
 def _getOrCreateAutoObjectName(
@@ -125,7 +127,7 @@ def _toPoses(
     if not points:
         return poses
     
-    previousRotation: Rotation2d = Rotation2d.from_degrees(0.0)
+    previousRotation: Rotation2d = Rotation2d.fromDegrees(0.0)
     for i in range(len(points)):
         current: Translation2d = points[i]
         next: Translation2d | None = _findNextDistinctPoint(points, i)

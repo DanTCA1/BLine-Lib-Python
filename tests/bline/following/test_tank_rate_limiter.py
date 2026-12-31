@@ -2,7 +2,7 @@ import math
 import random
 
 import pytest
-from wpimath import ChassisVelocities
+from wpimath.kinematics import ChassisSpeeds as ChassisVelocities
 
 from bline._utils import clamp
 from bline.following import TankRateLimiter

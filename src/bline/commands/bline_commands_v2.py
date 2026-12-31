@@ -95,7 +95,7 @@ def defer(
     Returns:
         a marker-safe deferred command
     """    
-    return DeferredCommand(lambda: cmd.none() if (command := supplier()) is None else command.as_proxy(), *requirements)
+    return DeferredCommand(lambda: cmd.none() if (command := supplier()) is None else command.asProxy(), *requirements)
 
 def deferredProxy(
     supplier: Callable[[], Command]
@@ -115,7 +115,7 @@ def deferredProxy(
     Returns:
         a marker-safe deferred proxy command
     """
-    return DeferredCommand(lambda: cmd.none() if (command := supplier()) is None else command.as_proxy())
+    return DeferredCommand(lambda: cmd.none() if (command := supplier()) is None else command.asProxy())
 
 def sequence(
     *commands: Command
@@ -156,7 +156,7 @@ def repeating_sequence(
     Returns:
         a marker-safe repeating sequential command group
     """
-    return cmd.repeating_sequence(*_proxyAll(list(commands)))
+    return cmd.repeatingSequence(*_proxyAll(list(commands)))
 
 def parallel(
     *commands: Command
@@ -229,7 +229,7 @@ def deadline(
 def _proxy(
     command: Command
 ) -> Command:
-    return command.as_proxy()
+    return command.asProxy()
 
 def _proxyAll(
     commands: list[Command]

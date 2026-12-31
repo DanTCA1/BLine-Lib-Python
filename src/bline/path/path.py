@@ -5,7 +5,7 @@ from logging import Logger, getLogger
 from pathlib import Path as FilePath
 from typing import Final, Self, cast, overload
 
-from wpimath import Pose2d, Rotation2d, Translation2d
+from wpimath.geometry import Pose2d, Rotation2d, Translation2d
 
 from bline.field import FlippingUtil
 from bline.path import (
@@ -54,10 +54,10 @@ class Path:
     ```python
         # Programmatic path creation
         path: Path = Path([
-            Waypoint(Pose2d(1, 1, Rotation2d.from_degrees(0))),
+            Waypoint(Pose2d(1, 1, Rotation2d.fromDegrees(0))),
             TranslationTarget(2, 2),
-            RotationTarget(Rotation2d.from_degrees(90), 0.5),
-            Waypoint(Pose2d(3, 1, Rotation2d.from_degrees(180)))
+            RotationTarget(Rotation2d.fromDegrees(90), 0.5),
+            Waypoint(Pose2d(3, 1, Rotation2d.fromDegrees(180)))
         ])
 
         # Load from JSON file
@@ -994,7 +994,7 @@ class Path:
                 lambda t: Translation2d(
                     FlippingUtil.fieldSizeX - t.x, FlippingUtil.fieldSizeY - t.y
                 ),
-                lambda r: Rotation2d(r.radians() - math.pi)
+                lambda r: r - Rotation2d.fromDegrees(180)
             )
                 
             self._flipped = flipped

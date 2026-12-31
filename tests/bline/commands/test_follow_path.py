@@ -2,7 +2,9 @@ import math
 
 import pytest
 from commands2 import CommandScheduler, Subsystem
-from wpimath import ChassisVelocities, PIDController, Pose2d, Rotation2d, Translation2d
+from wpimath.controller import PIDController
+from wpimath.geometry import Pose2d, Rotation2d, Translation2d
+from wpimath.kinematics import ChassisSpeeds as ChassisVelocities
 
 from bline.commands import FollowPathV2
 from bline.field import FlippingUtil
@@ -93,7 +95,7 @@ def createCommand(
 def createDegenerateRotationPath(targetDegrees: float):
     return Path([
         TranslationTarget(Translation2d()),
-        RotationTarget(Rotation2d.from_degrees(targetDegrees), 1.0),
+        RotationTarget(Rotation2d.fromDegrees(targetDegrees), 1.0),
         TranslationTarget(Translation2d())
     ])
 
@@ -105,7 +107,7 @@ def newEventKey(prefix: str) -> str:
 def runExecute(command: FollowPathV2, robot) -> None:
     robot.advanceTime(0.02)
     command.execute()
-    CommandScheduler.get_instance().run()
+    CommandScheduler.getInstance().run()
 
 EVENT_KEY_COUNTER = 0
 TEST_GLOBAL_CONSTRAINTS = DefaultGlobalConstraints(
@@ -146,7 +148,7 @@ def testRotationLooksAheadToNextSegmentWhenCurrentSegmentHasNoRotationTargets(ro
     path = Path([
         TranslationTarget(Translation2d(0.0, 0.0)),
         TranslationTarget(Translation2d(1.0, 0.0)),
-        RotationTarget(Rotation2d.from_degrees(90), 0.5),
+        RotationTarget(Rotation2d.fromDegrees(90), 0.5),
         TranslationTarget(Translation2d(2.0, 0.0))
     ])
     
@@ -166,7 +168,7 @@ def testRotationLooksAheadAcrossMultipleSegmentsWhenNeeded(robot):
         TranslationTarget(Translation2d(0.0, 0.0)),
         TranslationTarget(Translation2d(1.0, 0.0)),
         TranslationTarget(Translation2d(2.0, 0.0)),
-        RotationTarget(Rotation2d.from_degrees(180), 0.5),
+        RotationTarget(Rotation2d.fromDegrees(180), 0.5),
         TranslationTarget(Translation2d(3.0, 0.0))
     ])
     
@@ -184,8 +186,8 @@ def testRotationLooksAheadAcrossMultipleSegmentsWhenNeeded(robot):
 def testZeroLengthSegmentUsesHighestTRatioRotationAndCanFinish(robot):
     path = Path([
         TranslationTarget(Translation2d(0.0, 0.0)),
-        RotationTarget(Rotation2d.from_degrees(30.0), 0.2),
-        RotationTarget(Rotation2d.from_degrees(120.0), 0.9),
+        RotationTarget(Rotation2d.fromDegrees(30.0), 0.2),
+        RotationTarget(Rotation2d.fromDegrees(120.0), 0.9),
         TranslationTarget(Translation2d(0.0, 0.0))
     ])
     
@@ -200,39 +202,39 @@ def testZeroLengthSegmentUsesHighestTRatioRotationAndCanFinish(robot):
         command.getCurrentRotationElementIndex() == 2
     ), "Expected highest tRatio rotation target to remain active"
     assert (
-        not command.is_finished()
+        not command.isFinished()
     ), "Should not finish until final rotation is reached"
     
-    robot.setPose(Pose2d(Translation2d(), Rotation2d.from_degrees(120.0)))
+    robot.setPose(Pose2d(Translation2d(), Rotation2d.fromDegrees(120.0)))
     runExecute(command, robot)
     
     assert (
-        command.is_finished()
+        command.isFinished()
     ), "Should finish once final degenerate-segment rotation is achieved"
 
 def testMultiWaypointPathStillFinishesNormally(robot):
     path = Path([
-        Waypoint.fromPose(Pose2d(0.0, 0.0, Rotation2d.from_degrees(0.0))),
-        Waypoint.fromPose(Pose2d(1.0, 0.0, Rotation2d.from_degrees(45.0))),
-        Waypoint.fromPose(Pose2d(2.0, 1.0, Rotation2d.from_degrees(90.0))),
+        Waypoint.fromPose(Pose2d(0.0, 0.0, Rotation2d.fromDegrees(0.0))),
+        Waypoint.fromPose(Pose2d(1.0, 0.0, Rotation2d.fromDegrees(45.0))),
+        Waypoint.fromPose(Pose2d(2.0, 1.0, Rotation2d.fromDegrees(90.0))),
     ])
     
     command = createCommand(path, robot)
     command.initialize()
     
     runExecute(command, robot)
-    robot.setPose(Pose2d(1.0, 0.0, Rotation2d.from_degrees(45.0)))
+    robot.setPose(Pose2d(1.0, 0.0, Rotation2d.fromDegrees(45.0)))
     runExecute(command, robot)
-    robot.setPose(Pose2d(2.0, 1.0, Rotation2d.from_degrees(90.0)))
+    robot.setPose(Pose2d(2.0, 1.0, Rotation2d.fromDegrees(90.0)))
     runExecute(command, robot)
     runExecute(command, robot)
     
     assert (
-        command.is_finished()
+        command.isFinished()
     ), "Expected multi-waypoint path to complete with end tolerances"
 
 def testSingleTranslationTargetPathCanFinish(robot):
-    robot.setPose(Pose2d(1.0, 2.0, Rotation2d.from_degrees(15.0)))
+    robot.setPose(Pose2d(1.0, 2.0, Rotation2d.fromDegrees(15.0)))
     path = Path([
         TranslationTarget(Translation2d(1.0, 2.0))
     ])
@@ -245,13 +247,13 @@ def testSingleTranslationTargetPathCanFinish(robot):
         command.getCurrentTranslationElementIndex() == 0
     ), "Single translation target path should remain on only translation target"
     assert (
-        command.is_finished()
+        command.isFinished()
     ), "Single translation target path should finish when already at setpoint"
 
 def testSingleWaypointPathCanFinish(robot):
-    robot.setPose(Pose2d(1.0, 2.0, Rotation2d.from_degrees(90.0)))
+    robot.setPose(Pose2d(1.0, 2.0, Rotation2d.fromDegrees(90.0)))
     path = Path([
-        Waypoint.fromPose(Pose2d(1.0, 2.0, Rotation2d.from_degrees(90.0)))
+        Waypoint.fromPose(Pose2d(1.0, 2.0, Rotation2d.fromDegrees(90.0)))
     ])
     
     command = createCommand(path, robot)
@@ -262,7 +264,7 @@ def testSingleWaypointPathCanFinish(robot):
         command.getCurrentTranslationElementIndex() == 1
     ), "Destination waypoint expands to its ending rotation and translation"
     assert (
-        command.is_finished()
+        command.isFinished()
     ), "Single waypoint path should finish when translation and rotation are at setpoint"
 
 def testTRatioHandoffStillAdvancesWhenRobotStartsInsideCurrentTargetRadius(robot):
@@ -324,7 +326,7 @@ def testRemainingPathDistanceDecreasesAsRobotProgresses(robot):
 
 def testRemainingPathDistanceIsZeroForInvalidPath(robot):
     invalidPath = Path([
-        RotationTarget(Rotation2d.from_degrees(45), 0.5)
+        RotationTarget(Rotation2d.fromDegrees(45), 0.5)
     ])
     
     command = createCommand(invalidPath, robot)
@@ -344,8 +346,8 @@ def testEarlyHandoffDoesNotSkipTheUnfinishedRotationSchedule(robot):
     FollowPathV2.setFloatLoggingConsumer(loggingConsumer)
     path = Path([
         Waypoint.fromPose(Pose2d()),
-        Waypoint.fromPose(Pose2d(0.5, 0, Rotation2d.from_degrees(90)), 0.3),
-        Waypoint.fromPose(Pose2d(1.5, 0.0, Rotation2d.from_degrees(180)))
+        Waypoint.fromPose(Pose2d(0.5, 0, Rotation2d.fromDegrees(90)), 0.3),
+        Waypoint.fromPose(Pose2d(1.5, 0.0, Rotation2d.fromDegrees(180)))
     ])
     
     command = createCommand(path, robot)
@@ -382,8 +384,8 @@ def testCornerProjectionJoinPreservesTheOldHeadingAndThenReachesTheFinalHeading(
     FollowPathV2.setFloatLoggingConsumer(loggingConsumer)
     path = Path([
         Waypoint.fromPose(Pose2d()),
-        Waypoint.fromPose(Pose2d(2, 0, Rotation2d.from_degrees(90)), 0.7),
-        Waypoint.fromPose(Pose2d(2, 2, Rotation2d.from_degrees(180)))
+        Waypoint.fromPose(Pose2d(2, 0, Rotation2d.fromDegrees(90)), 0.7),
+        Waypoint.fromPose(Pose2d(2, 2, Rotation2d.fromDegrees(180)))
     ])
     
     command = createCommand(path, robot)
@@ -418,7 +420,7 @@ def testRotationTargetPoseLoggingUsesTargetRotationAndNewKey(robot):
     FollowPathV2.setPoseLoggingConsumer(loggingConsumer)
     path = Path([
         TranslationTarget(Translation2d()),
-        RotationTarget(Rotation2d.from_degrees(90), 0.5),
+        RotationTarget(Rotation2d.fromDegrees(90), 0.5),
         TranslationTarget(Translation2d(2.0, 0.0))
     ])
     
@@ -544,7 +546,7 @@ def testHandoffInheritanceIsResolvedPerRunAndSurvivesCopiesAndTransforms(robot):
 def testTranslationAndRotationMustBothBeSatisfiedToFinish(robot):
     robot.setPose(Pose2d(1.0, 2.0, Rotation2d()))
     path = Path([
-        Waypoint.fromPose(Pose2d(1.0, 2.0, Rotation2d.from_degrees(90.0)))
+        Waypoint.fromPose(Pose2d(1.0, 2.0, Rotation2d.fromDegrees(90.0)))
     ])
     
     command = createCommand(path, robot)
@@ -552,13 +554,13 @@ def testTranslationAndRotationMustBothBeSatisfiedToFinish(robot):
     runExecute(command, robot)
     
     assert (
-        not command.is_finished()
+        not command.isFinished()
     ), "Should not finish when rotation is outside end tolerance"
     
-    robot.setPose(Pose2d(1.0, 2.0, Rotation2d.from_degrees(90.0)))
+    robot.setPose(Pose2d(1.0, 2.0, Rotation2d.fromDegrees(90.0)))
     runExecute(command, robot)
     assert (
-        command.is_finished()
+        command.isFinished()
     ), "Should finish when both translation and rotation are at setpoint"
 
 def testNotFinishedWhenTranslationErrorRemainsEvenIfRotationMatches(robot):
@@ -571,7 +573,7 @@ def testNotFinishedWhenTranslationErrorRemainsEvenIfRotationMatches(robot):
     runExecute(command, robot)
     
     assert (
-        not command.is_finished()
+        not command.isFinished()
     ), "Should not finish while translation error remains above tolerance"
 
 def testTranslationMinimumBaselineRaisesControllerOutputOutsideTolerance(robot):
@@ -608,7 +610,7 @@ def testTranslationMinimumBaselineRaisesControllerOutputOutsideTolerance(robot):
 def testRollingEndpointKeepsAchievedVelocityWithoutWaitingForHeading(robot):
     robot.setRobotRelativeSpeeds(ChassisVelocities(1.1, 0, 0.2))
     path = Path(
-        [Waypoint.fromPose(Pose2d(0.02, 0, Rotation2d.from_degrees(90.0)))],
+        [Waypoint.fromPose(Pose2d(0.02, 0, Rotation2d.fromDegrees(90.0)))],
         constraints=PathConstraints(
             maxVelocityMetersPerSec=2.0,
             minVelocityMetersPerSec=1.25
@@ -618,7 +620,7 @@ def testRollingEndpointKeepsAchievedVelocityWithoutWaitingForHeading(robot):
     command = createCommand(path, robot)
     command.initialize()
     runExecute(command, robot)
-    assert command.is_finished()
+    assert command.isFinished()
     
     command.end(False)
     assert robot.getRobotRelativeSpeeds().vx == pytest.approx(1.1)
@@ -645,7 +647,7 @@ def testRotationMinimumBaselineRaisesControllerOutputOutsideTolerance(robot):
     path = Path(
         [
             TranslationTarget(Translation2d(0.0, 0.0)),
-            RotationTarget(Rotation2d.from_degrees(5.0), 0.5, False),
+            RotationTarget(Rotation2d.fromDegrees(5.0), 0.5, False),
             TranslationTarget(Translation2d(1.0, 0.0))
         ],
         constraints=PathConstraints(
@@ -665,7 +667,7 @@ def testRotationMinimumBaselineRaisesControllerOutputOutsideTolerance(robot):
     assert booleanLogs["FollowPath/rotationMinimumApplied"]
 
 def testRotationMinimumBaselineTurnsOffInsideTolerance(robot):
-    robot.setPose(Pose2d(0.0, 0.0, Rotation2d.from_degrees(4.8)))
+    robot.setPose(Pose2d(0.0, 0.0, Rotation2d.fromDegrees(4.8)))
     
     floatLogs: dict[str, float] = {}
     booleanLogs: dict[str, bool] = {}
@@ -683,7 +685,7 @@ def testRotationMinimumBaselineTurnsOffInsideTolerance(robot):
     path = Path(
         [
             TranslationTarget(Translation2d()),
-            RotationTarget(Rotation2d.from_degrees(5.0), 0.5, False),
+            RotationTarget(Rotation2d.fromDegrees(5.0), 0.5, False),
             TranslationTarget(Translation2d(1.0, 0.0))
         ],
         constraints=PathConstraints(
@@ -713,7 +715,7 @@ def testCompletedRotationReleasesItsRangedLimitsWhileHoldingTheHeading(robot):
     path = Path(
         [
             TranslationTarget.fromXY(0.0, 0.0),
-            RotationTarget(Rotation2d.from_degrees(5.0), 0.5, False),
+            RotationTarget(Rotation2d.fromDegrees(5.0), 0.5, False),
             TranslationTarget.fromXY(1, 0),
             TranslationTarget.fromXY(3, 0)
         ],
@@ -745,7 +747,7 @@ def testCompletedRotationReleasesItsRangedLimitsWhileHoldingTheHeading(robot):
 def testRotationIndexTransitionsToNoActiveTargetAfterLastRotation(robot):
     path = Path([
         TranslationTarget(Translation2d()),
-        RotationTarget(Rotation2d.from_degrees(90.0), 0.5),
+        RotationTarget(Rotation2d.fromDegrees(90.0), 0.5),
         TranslationTarget(Translation2d(2.0, 0.0)),
         TranslationTarget(Translation2d(2.0, 0.0))
     ])
@@ -758,21 +760,21 @@ def testRotationIndexTransitionsToNoActiveTargetAfterLastRotation(robot):
         command.getCurrentRotationElementIndex() == 1
     ), "Expected active rotation target on current segment"
     
-    robot.setPose(Pose2d(1.0, 0.0, Rotation2d.from_degrees(90.0)))
+    robot.setPose(Pose2d(1.0, 0.0, Rotation2d.fromDegrees(90.0)))
     runExecute(command, robot)
     
     assert (
         command.getCurrentRotationElementIndex() == -1
     ), "Expected no active rotation target after last one is completed"
     assert (
-        not command.is_finished()
+        not command.isFinished()
     ), "Should not finish until final translation is reached"
     
-    robot.setPose(Pose2d(2.0, 0.0, Rotation2d.from_degrees(90.0)))
+    robot.setPose(Pose2d(2.0, 0.0, Rotation2d.fromDegrees(90.0)))
     runExecute(command, robot)
     
     assert (
-        command.is_finished()
+        command.isFinished()
     ), "Final position and heading complete the path without waiting for velocity"
     assert robot.getRobotRelativeSpeeds().vx == 0
     assert robot.getRobotRelativeSpeeds().omega == 0
@@ -887,7 +889,7 @@ def testInvalidPathFinishesImmediatelyAndCommandsZeroSpeeds(robot):
     robot.setRobotRelativeSpeeds(ChassisVelocities(1.5, -0.3, 0.7))
     
     invalidPath = Path([
-        RotationTarget(Rotation2d.from_degrees(30.0), 0.5)
+        RotationTarget(Rotation2d.fromDegrees(30.0), 0.5)
     ])
     
     command = createCommand(invalidPath, robot)
@@ -895,7 +897,7 @@ def testInvalidPathFinishesImmediatelyAndCommandsZeroSpeeds(robot):
     runExecute(command, robot)
     
     assert (
-        command.is_finished()
+        command.isFinished()
     ), "Invalid path should finish immediately"
     speeds = robot.getRobotRelativeSpeeds()
     assert (
@@ -1188,7 +1190,7 @@ def testCrossTrackAfterEarlyHandoffMeasuresOnlySidewaysDistance(
     degrees,
     offset
 ):
-    angle = Rotation2d.from_degrees(degrees)
+    angle = Rotation2d.fromDegrees(degrees)
     tangent = Translation2d(angle.cos(), angle.sin())
     normal = Translation2d(-angle.sin(), angle.cos())
     robot.setPose(Pose2d(tangent * -1.2, Rotation2d()))
@@ -1235,7 +1237,7 @@ def testCrossTrackCorrectionStaysNormalToTheSegmentIncludingPastItsEndpoint(
     robot,
     along
 ):
-    angle = Rotation2d.from_degrees(37)
+    angle = Rotation2d.fromDegrees(37)
     tangent = Translation2d(angle.cos(), angle.sin())
     normal = Translation2d(-angle.sin(), angle.cos())
     

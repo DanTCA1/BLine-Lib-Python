@@ -15,7 +15,7 @@ import math
 from dataclasses import dataclass
 from typing import Final
 
-from wpimath import ChassisVelocities
+from wpimath.kinematics import ChassisSpeeds as ChassisVelocities
 
 from bline._utils import clamp
 from bline.path import DriveDirection

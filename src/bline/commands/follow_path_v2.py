@@ -3,8 +3,9 @@ from collections.abc import Callable
 from typing import Final, final
 
 from commands2 import Command, CommandScheduler, Subsystem
-from telemetry import TelemetryTable
-from wpimath import ChassisVelocities, PIDController, Pose2d, Translation2d
+from wpimath.controller import PIDController
+from wpimath.geometry import Pose2d, Translation2d
+from wpimath.kinematics import ChassisSpeeds as ChassisVelocities
 
 from bline.commands import PendingEvents
 from bline.following import DriveType, FollowerSession
@@ -37,7 +38,7 @@ class FollowPathV2(Command):
         # All events must be separate and continue running when the path following ends
         sub = Subsystem()
         sub.__setattr__("periodic", lambda: events.dispatch())
-        CommandScheduler.get_instance().register_subsystem(sub)
+        CommandScheduler.getInstance().registerSubsystem(sub)
         
         return events
     
@@ -74,7 +75,7 @@ class FollowPathV2(Command):
             action: command or callback; must not block the robot loop
         """
         if isinstance(action, Command):
-            cls._EVENTS.register(key, lambda: CommandScheduler.get_instance().schedule(action))
+            cls._EVENTS.register(key, lambda: CommandScheduler.getInstance().schedule(action))
         elif callable(action):
             cls._EVENTS.register(key, action)
 
@@ -199,7 +200,6 @@ class FollowPathV2(Command):
         _drive: Final[Subsystem]
         _config: Final[FollowerSession.Config]
         _shouldFlip: Callable[[], bool] | None = None
-        _telemetry: TelemetryTable | None = None
         
         def __init__(
             self,
@@ -254,23 +254,6 @@ class FollowPathV2(Command):
             self._shouldFlip = supplier
             return self
         
-        def withTelemetry(
-            self,
-            table: TelemetryTable | None
-        ) -> "FollowPathV2.Builder":
-            """
-            Logs the existing BLine signals under this table in subsequently built
-            commands. Legacy logging callbacks remain available and still receive
-            the same values.
-            
-            Args:
-                telemetry: application-owned WPILib telemetry table, or null to disable
-            Returns:
-                this builder for chaining
-            """
-            self._telemetry = table
-            return self
-        
         def withDefaultShouldFlip(self) -> "FollowPathV2.Builder":
             """
             Configures this builder to flip for the red alliance
@@ -303,7 +286,7 @@ class FollowPathV2(Command):
                     self._config,
                     self._shouldFlip,
                     lambda: FollowPathV2._EVENTS.begin()
-                ).withTelemetry(self._telemetry)
+                )
             )
     
     def __init__(
@@ -320,7 +303,7 @@ class FollowPathV2(Command):
             follower: The follower session to use for following the path
         """
         self._follower = follower
-        super().add_requirements(drive)
+        super().addRequirements(drive)
     
     def withPoseReset(self) -> "FollowPathV2":
         """
@@ -430,7 +413,7 @@ class FollowPathV2(Command):
             self._follower.end(interrupted=True)
             raise
     
-    def is_finished(self) -> bool:
+    def isFinished(self) -> bool:
         return self._follower.isFinished()
     
     def end(self, interrupted: bool) -> None:

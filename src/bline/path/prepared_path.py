@@ -3,7 +3,7 @@ from abc import ABC
 from dataclasses import dataclass
 from typing import Self, cast
 
-from wpimath import Pose2d, Rotation2d, Translation2d
+from wpimath.geometry import Pose2d, Rotation2d, Translation2d
 
 from bline.path import (
     DefaultGlobalConstraints,

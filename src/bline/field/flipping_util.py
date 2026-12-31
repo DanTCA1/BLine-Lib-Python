@@ -8,7 +8,8 @@ Original source: https://github.com/mjansen4857/pathplanner/blob/main/pathplanne
 
 import enum
 
-from wpimath import ChassisVelocities, Pose2d, Rotation2d, Translation2d
+from wpimath.geometry import Pose2d, Rotation2d, Translation2d
+from wpimath.kinematics import ChassisSpeeds as ChassisVelocities
 
 
 class FieldSymmetry(enum.Enum):
@@ -54,10 +55,10 @@ def FlipFieldRotation(rotation: Rotation2d) -> Rotation2d:
         The flipped rotation
     """
     if symmetryType == FieldSymmetry.kMirrored:
-        return Rotation2d.from_degrees(180) - rotation
+        return Rotation2d.fromDegrees(180) - rotation
     
     # Rotational symmetry
-    return rotation - Rotation2d.from_degrees(180)
+    return rotation - Rotation2d.fromDegrees(180)
 
 def flipFieldPose(pose: Pose2d) -> Pose2d:
     """Flip a field pose to the other side of the field, maintaining a blue alliance origin
@@ -96,7 +97,7 @@ def mirrorFieldRotation(rotation: Rotation2d) -> Rotation2d:
     Returns:
         The mirrored rotation
     """
-    return Rotation2d.from_degrees(-rotation.degrees())
+    return Rotation2d.fromDegrees(-rotation.degrees())
 
 def mirrorFieldPose(pose: Pose2d) -> Pose2d:
     """Mirror a field pose across the field width centerline, maintaining a blue alliance origin.

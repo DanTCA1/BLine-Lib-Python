@@ -9,9 +9,10 @@ from dataclasses import dataclass
 import commands2
 import pytest
 from commands2 import CommandScheduler, Subsystem
-from telemetry import DiscardTelemetryBackend, MockTelemetryBackend, TelemetryRegistry
-from wpilib import EventLoop
-from wpimath import ChassisVelocities, PIDController, Pose2d, Rotation2d
+from wpilib.event import EventLoop
+from wpimath.controller import PIDController
+from wpimath.geometry import Pose2d, Rotation2d
+from wpimath.kinematics import ChassisSpeeds as ChassisVelocities
 
 from bline.commands import FollowPathV2
 from bline.field import FlippingUtil
@@ -59,7 +60,7 @@ def env():
 
     yield state
 
-    CommandScheduler.get_instance().cancel_all()
+    CommandScheduler.getInstance().cancelAll()
     FollowPathV2.clearPendingEventTriggers()
     FollowerSession.setTimestampSupplier(None)
     FollowerSession.setFloatLoggingConsumer(lambda _: None)
@@ -224,8 +225,8 @@ def testHolonomicFollowersIgnoreSavedTankDirectionButRejectExplicitBackwardBefor
     explicit.stop()
     
 def testV2EventsDispatchWhileCustomButtonLoopIsActiveAndOutliveTheFollower(env):
-    schedulerV2 = CommandScheduler.get_instance()
-    originalLoop = schedulerV2.get_active_button_loop()
+    schedulerV2 = CommandScheduler.getInstance()
+    originalLoop = schedulerV2.getActiveButtonLoop()
     customLoop = EventLoop()
     
     events = 0
@@ -236,7 +237,7 @@ def testV2EventsDispatchWhileCustomButtonLoopIsActiveAndOutliveTheFollower(env):
             nonlocal events
             events += 1
         
-        def runs_when_disabled(self) -> bool:
+        def runsWhenDisabled(self) -> bool:
             return True
     
     event = EventCommand()
@@ -248,7 +249,7 @@ def testV2EventsDispatchWhileCustomButtonLoopIsActiveAndOutliveTheFollower(env):
     ]))
     
     try:
-        schedulerV2.set_active_button_loop(customLoop)
+        schedulerV2.setActiveButtonLoop(customLoop)
         follower.initialize()
         env.step(0.02)
         follower.execute()
@@ -256,23 +257,23 @@ def testV2EventsDispatchWhileCustomButtonLoopIsActiveAndOutliveTheFollower(env):
         
         schedulerV2.run()
         assert events == 1
-        assert schedulerV2.is_scheduled(event)
+        assert schedulerV2.isScheduled(event)
         
         robot.pose = Pose2d(2, 0, Rotation2d())
         env.step(0.02)
         follower.execute()
-        assert follower.is_finished()
+        assert follower.isFinished()
         
         follower.end(False)
-        assert schedulerV2.is_scheduled(event)
+        assert schedulerV2.isScheduled(event)
         
-        schedulerV2.set_active_button_loop(originalLoop)
+        schedulerV2.setActiveButtonLoop(originalLoop)
         schedulerV2.run()
         assert events == 1, "Switching button loops must not replay events"
     finally:
         follower.end(True)
         schedulerV2.cancel(event)
-        schedulerV2.set_active_button_loop(originalLoop)
+        schedulerV2.setActiveButtonLoop(originalLoop)
 
 # def testFinalEventRunsAfterV3FollowerAndItsParentComplete(env): ...
 
@@ -286,7 +287,7 @@ def testPerCommandOptionsAndDynamicFlipDoNotLeakOrAccumulate(env):
     samples = 0
     
     path = Path([
-        Waypoint.fromXY(1, 2, Rotation2d.from_degrees(30)),
+        Waypoint.fromXY(1, 2, Rotation2d.fromDegrees(30)),
         TranslationTarget.fromXY(3, 2)
     ])
     
@@ -331,7 +332,7 @@ def testMutatedPathIsValidatedAtExecutionAndCanBeRepairedAndReused(env):
     
     command.initialize()
     command.execute()
-    assert command.is_finished()
+    assert command.isFinished()
     assert robot.resets == 0, "Invalid paths must not reset odometry"
     assert robot.output.vx == 0
     
@@ -342,7 +343,7 @@ def testMutatedPathIsValidatedAtExecutionAndCanBeRepairedAndReused(env):
     command.initialize()
     env.step(0.02)
     command.execute()
-    assert not command.is_finished()
+    assert not command.isFinished()
     assert command.getRemainingPathDistanceMeters() == pytest.approx(4.0)
     assert 1 == robot.resets
     command.end(True)
@@ -371,8 +372,8 @@ def testInvalidResolvedLimitsCannotResetPoseOrFireEvents(
     command.initialize()
     env.step(0.02)
     command.execute()
-    CommandScheduler.get_instance().run()
-    assert command.is_finished()
+    CommandScheduler.getInstance().run()
+    assert command.isFinished()
     assert robot.resets == 0
     assert events == 0
     assert robot.output.vx == 0
@@ -387,7 +388,7 @@ def testSingleWaypointInterpolatesItsEndingHeadingFromTheMeasuredStart(env):
     FollowerSession.setFloatLoggingConsumer(sampleConsumer)
     
     command = v2(robot).build(Path([
-        Waypoint.fromPose(Pose2d(2, 0, Rotation2d.from_degrees(90)))
+        Waypoint.fromPose(Pose2d(2, 0, Rotation2d.fromDegrees(90)))
     ]))
     
     command.initialize()
@@ -395,7 +396,7 @@ def testSingleWaypointInterpolatesItsEndingHeadingFromTheMeasuredStart(env):
     command.execute()
     assert samples["FollowPath/targetRotationDeg"] == pytest.approx(0.0)
     
-    robot.pose = Pose2d(1, 0, Rotation2d.from_degrees(90))
+    robot.pose = Pose2d(1, 0, Rotation2d.fromDegrees(90))
     env.step(0.02)
     command.execute()
     assert samples["FollowPath/targetRotationDeg"] == pytest.approx(45.0)
@@ -413,7 +414,7 @@ def testShortPathSkipsResetAndUsesMeasuredPoseForLeadingEventAndRotation(env):
     FollowPathV2.registerEventTrigger("ghost-start", incrementEvents)
     path = Path([
         EventTrigger(0, "ghost-start"),
-        RotationTarget(Rotation2d.from_degrees(90), 0.5),
+        RotationTarget(Rotation2d.fromDegrees(90), 0.5),
         TranslationTarget.fromXY(6, 2)
     ])
     
@@ -421,61 +422,10 @@ def testShortPathSkipsResetAndUsesMeasuredPoseForLeadingEventAndRotation(env):
     command.initialize()
     env.step(0.02)
     command.execute()
-    CommandScheduler.get_instance().run()
+    CommandScheduler.getInstance().run()
     assert robot.resets == 0
     assert command.getRemainingPathDistanceMeters() == pytest.approx(2.0)
     assert events == 1
     assert len(path.getPathElements()) == 3, "Execution origin must not be appended to the authored path"
     command.end(True)
 
-def testTelemetryMigratesExistingSignalsWithoutTakingOverLegacyCallbacksOrLaterCommands(env):
-    robot = Robot()
-    backend = MockTelemetryBackend()
-    TelemetryRegistry.register_backend("", backend)
-    table = TelemetryRegistry.get_table("")
-    
-    try:
-        legacy: dict[str, float] = {}
-        def legacyConsumer(value: tuple[str, float]) -> None:
-            nonlocal legacy
-            legacy[value[0]] = value[1]
-        
-        FollowerSession.setFloatLoggingConsumer(legacyConsumer)
-        builder = v2(robot).withTelemetry(table)
-        path = Path([
-            Waypoint.fromPose(Pose2d()),
-            Waypoint.fromPose(Pose2d(2, 0, Rotation2d.from_degrees(90)))
-        ])
-        logged = builder.build(path)
-        silent = builder.withTelemetry(None).build(path)
-        
-        logged.initialize()
-        env.step(0.02)
-        logged.execute()
-        assert robot.output.omega == pytest.approx(
-            backend.get_last_value("FollowPath/outputOmegaRadPerSec")
-        )
-        assert (
-            legacy["FollowPath/remainingPathDistanceMeters"]
-            == backend.get_last_value("FollowPath/remainingPathDistanceMeters")
-        )
-        assert (
-            backend.get_last_action("FollowPath/pathTranslations") is not None
-        ), "Structured geometry must reach the new backend"
-        assert backend.get_last_action("FollowPath/closestPoint") is not None
-        
-        logged.end(True)
-        backend.clear()
-        silent.initialize()
-        env.step(0.02)
-        silent.execute()
-        assert (
-            backend.get_actions() == []
-        ), "Builder changes only affect subsequently built commands"
-        assert (
-            legacy["FollowPath/remainingPathDistanceMeters"] == pytest.approx(2)
-        )
-        silent.end(True)
-
-    finally:
-        TelemetryRegistry.register_backend("", DiscardTelemetryBackend())

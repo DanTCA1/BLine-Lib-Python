@@ -2,7 +2,7 @@ import logging
 from typing import cast
 
 import pytest
-from wpimath import Pose2d, Rotation2d, Translation2d
+from wpimath.geometry import Pose2d, Rotation2d, Translation2d
 
 from bline.path import (
     DefaultGlobalConstraints,
@@ -124,7 +124,7 @@ def testRangedMinimumConstraintsResolveOnlyInsideTheirOrdinalRanges():
     path = Path(
         [
             TranslationTarget(Translation2d()),
-            RotationTarget(Rotation2d.from_degrees(90.0), 0.5),
+            RotationTarget(Rotation2d.fromDegrees(90.0), 0.5),
             TranslationTarget(Translation2d(1.0, 0.0)),
             TranslationTarget(Translation2d(2.0, 0.0))
         ],

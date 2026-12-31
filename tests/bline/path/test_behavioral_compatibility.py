@@ -6,7 +6,9 @@ import pytest
 from commands2 import Command, CommandScheduler, Subsystem
 from hal import AllianceStationID
 from wpilib.simulation import DriverStationSim
-from wpimath import ChassisVelocities, PIDController, Pose2d, Rotation2d, Translation2d
+from wpimath.controller import PIDController
+from wpimath.geometry import Pose2d, Rotation2d, Translation2d
+from wpimath.kinematics import ChassisSpeeds as ChassisVelocities
 
 from bline.commands import FollowPathV2
 from bline.field import FlippingUtil
@@ -27,19 +29,19 @@ EXPECTED_TRANSLATIONS = [
     Translation2d(7.00, 1.50)
 ]
 
-scheduler = CommandScheduler.get_instance()
+scheduler = CommandScheduler.getInstance()
 timeSeconds = 0.0
 originalFieldSizeX: float
 originalFieldSizeY: float
 originalSymmetryType: FlippingUtil.FieldSymmetry
 
 def resetDriverStation():
-    DriverStationSim.reset_data()
-    DriverStationSim.notify_new_data()
+    DriverStationSim.resetData()
+    DriverStationSim.notifyNewData()
 
 def resetScheduler():
-    scheduler.cancel_all()
-    scheduler.clear_composed_commands()
+    scheduler.cancelAll()
+    scheduler.clearComposedCommands()
 
 class DriveSubsystemTest(Subsystem):
     pass
@@ -81,7 +83,7 @@ def tickScheduler():
 def scheduleAndRunOnce(command: Command):
     scheduler.schedule(command)
     tickScheduler()
-    assert scheduler.is_scheduled(command)
+    assert scheduler.isScheduled(command)
 
 def resourceAutosDirectory() -> FilePath:
     resource = FilePath(__file__).parent.parent / "resources" / "behavior-parity" / "autos"
@@ -261,13 +263,13 @@ def testPublicPathAndBuilderUseConfiguredFieldDimensionsForFlipAndMirror():
         .withShouldFlip(lambda: True)
         .build(loadRepresentativePath())
         .withPoseReset()
-        .ignoring_disable(True)
+        .ignoringDisable(True)
     )
     
     scheduleAndRunOnce(flippedCommand)
     assertPose(
         flippedRobot.getPose(),
-        Pose2d(16.75, 6.50, Rotation2d.from_degrees(-150.0))
+        Pose2d(16.75, 6.50, Rotation2d.fromDegrees(-150.0))
     )
     
     resetScheduler()
@@ -278,32 +280,32 @@ def testPublicPathAndBuilderUseConfiguredFieldDimensionsForFlipAndMirror():
         .build(loadRepresentativePath())
         .withPoseReset()
         .withShouldMirror(lambda: True)
-        .ignoring_disable(True)
+        .ignoringDisable(True)
     )
     
     scheduleAndRunOnce(mirroredCommand)
     assertPose(
         mirroredRobot.getPose(),
-        Pose2d(1.25, 6.50, Rotation2d.from_degrees(-30.0))
+        Pose2d(1.25, 6.50, Rotation2d.fromDegrees(-30.0))
     )
 
 def testDefaultAllianceSupplierFlipsFollowerForRedAlliance():
-    DriverStationSim.set_alliance_station_id(AllianceStationID.RED_1)
-    DriverStationSim.notify_new_data()
+    DriverStationSim.setAllianceStationId(AllianceStationID.kRed1)
+    DriverStationSim.notifyNewData()
     robot = MutableRobot()
     command = (
         builder(robot)
         .withDefaultShouldFlip()
         .build(loadRepresentativePath())
         .withPoseReset()
-        .ignoring_disable(True)
+        .ignoringDisable(True)
     )
     
     scheduleAndRunOnce(command)
     
     assertPose(
         robot.getPose(),
-        Pose2d(15.29, 5.57, Rotation2d.from_degrees(-150.0))
+        Pose2d(15.29, 5.57, Rotation2d.fromDegrees(-150.0))
     )
 
 def testFollowerObservesMutableRobotPoseThroughRealCommandScheduler():
@@ -312,7 +314,7 @@ def testFollowerObservesMutableRobotPoseThroughRealCommandScheduler():
         builder(robot)
         .build(loadRepresentativePath())
         .withPoseReset()
-        .ignoring_disable(True)
+        .ignoringDisable(True)
     )
     markerRan = False
     
@@ -328,29 +330,29 @@ def testFollowerObservesMutableRobotPoseThroughRealCommandScheduler():
     scheduler.schedule(follower)
     tickScheduler()
     
-    assert scheduler.is_scheduled(follower)
+    assert scheduler.isScheduled(follower)
     assertPose(
         robot.pose,
-        Pose2d(1.25, 2.50, Rotation2d.from_degrees(30.0))
+        Pose2d(1.25, 2.50, Rotation2d.fromDegrees(30.0))
     )
     assert (
         math.hypot(robot.commandedSpeeds.vx, robot.commandedSpeeds.vy) > 0
     ), "Follower should command translation while the mutable pose is at the path start"
     
-    robot.setPose(Pose2d(4.75, 3.25, Rotation2d.from_degrees(90.0)))
+    robot.setPose(Pose2d(4.75, 3.25, Rotation2d.fromDegrees(90.0)))
     for _ in range(3):
         tickScheduler()
     assert markerRan, "Loaded event marker should schedule a real Commands v2 command"
     
-    robot.setPose(Pose2d(7.00, 1.50, Rotation2d.from_degrees(-45.0)))
+    robot.setPose(Pose2d(7.00, 1.50, Rotation2d.fromDegrees(-45.0)))
     for _ in range(100):
-        if not scheduler.is_scheduled(follower):
+        if not scheduler.isScheduled(follower):
             break
         
         tickScheduler()
     
     assert (
-        not scheduler.is_scheduled(follower)
+        not scheduler.isScheduled(follower)
     ), "Follower should finish at the loaded path endpoint"
     speeds = robot.commandedSpeeds
     assert speeds.vx == pytest.approx(0.0)

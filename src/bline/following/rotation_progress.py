@@ -2,7 +2,7 @@ from dataclasses import dataclass
 from typing import Final, final
 
 import wpimath
-from wpimath import Pose2d, Rotation2d, Translation2d
+from wpimath.geometry import Pose2d, Rotation2d, Translation2d
 
 from bline._utils import clamp
 from bline.path import PathElement, RotationTarget, TranslationTarget
@@ -129,7 +129,7 @@ class RotationProgress:
         self._frames.sort(key=lambda frame: frame.s)
         unwrapped: float = self._initialHeading
         for i, frame in enumerate(self._frames):
-            unwrapped += wpimath.angle_modulus(frame.theta - unwrapped)
+            unwrapped += wpimath.angleModulus(frame.theta - unwrapped)
             self._frames[i] = self._Frame(
                 frame.elementIndex,
                 frame.s,

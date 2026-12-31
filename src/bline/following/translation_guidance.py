@@ -2,7 +2,8 @@ import math
 from dataclasses import dataclass
 from typing import Final, final
 
-from wpimath import PIDController, Pose2d, Translation2d
+from wpimath.controller import PIDController
+from wpimath.geometry import Pose2d, Translation2d
 
 from bline._utils import clamp
 from bline.following import TranslationProgress
@@ -40,8 +41,8 @@ class TranslationGuidance:
     def reset(self, toleranceMeters: float) -> None:
         self._distance.reset()
         self._crossTrack.reset()
-        self._distance.set_tolerance(toleranceMeters)
-        self._crossTrack.set_tolerance(toleranceMeters)
+        self._distance.setTolerance(toleranceMeters)
+        self._crossTrack.setTolerance(toleranceMeters)
     
     def calculate(
         self,

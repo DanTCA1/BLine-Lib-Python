@@ -1,7 +1,7 @@
 <h1 align="center">BLine-Lib-Python</h1>
 
 <p align="center">
-  <a href="https://https://github.com/DanTCA1/BLine-Lib-Python/releases"><img src="https://img.shields.io/github/v/release/dantca1/BLine-Lib-Python?include_prereleases&color=green" alt="Latest release"></a>
+  <a href="https://github.com/DanTCA1/BLine-Lib-Python/releases"><img src="https://img.shields.io/github/v/release/dantca1/BLine-Lib-Python?include_prereleases&sort=semver&filter=2026.*&color=green" alt="Latest 2026 release"></a>
   <a href="https://github.com/DanTCA1/BLine-Lib-Python/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-BSD--3--Clause-0f766e" alt="BSD 3-Clause License"></a>
 </p>
 
@@ -12,18 +12,17 @@ made by students for students and built around practical tuning, quick iteration
 and rapid empirical testing in time-constrained build-season environments.
 
 > [!IMPORTANT]
-> This is **BLine-Lib-Python** for **WPILib 2027 alpha/beta and Python 3.12 - 3.15**.
-> Expect instability or functional issues.
+> This is **BLine-Lib-Python** backported for **WPILib 2026 and Python 3.10 - 3.14**.
+> Expect instability or functional issues that may not be resolved.
 
 **Quick links**
 
-🚀 **[Open the 2027 beta editor](https://web-beta.bline-web.pages.dev/)** — create, tune, preview, and export BLine paths in the browser.
+🚀 **[Open the editor](https://bline.run/)** — create, tune, preview, and export BLine paths in the browser.
 
 🖥️ **[BLine Web](https://github.com/edanliahovetsky/BLine-Web)** — current web and desktop editor.
 
 💬 **[Chief Delphi Thread](https://www.chiefdelphi.com/t/introducing-bline-a-new-rapid-polyline-autonomous-path-planning-suite/509778)** — discussion, feedback, and announcements.
 
-~~📚 **[2027 library guide]()** — beta setup, API migration, and robot behavior. The [documentation site](https://bline-docs.pages.dev/) is updated separately.~~
 
 <p align="center">
   <img src="https://github.com/DanTCA1/BLine-Lib-Python/blob/main/docs/readme/bline-web-demo.gif?raw=true" alt="BLine Web editor GUI demo" width="900">
@@ -33,10 +32,10 @@ and rapid empirical testing in time-constrained build-season environments.
 
 ## Installation
 
-Using **Robotpy 2027 and Python 3.12 - 3.15**, install the library via pip: 
+Using **RobotPy 2026 and Python 3.10 - 3.14**, install the library via pip: 
 
 ```shell
-pip install Bline-Lib
+pip install Bline-Lib==2026.*
 ```
 
 > [!NOTE]
@@ -45,10 +44,10 @@ pip install Bline-Lib
 ## Quick Start
 
 ```python
-from bline.command import FollowPathV2
+from bline.commands import FollowPathV2
 from bline.following import DriveType
 from bline.path import Path
-from wpimath import PIDController
+from wpimath.controller import PIDController
 
 # Commands v3 is currently not supported by RobotPy.
 # Use FollowPathV2.Builder and a Subsystem for Commands v2. 
@@ -72,8 +71,7 @@ auto: FollowPathV2 = paths.build(path).withPoseReset()
 The gains above are examples; tune them for your robot. The reset callback is
 required, but reset is only enabled on commands with `withPoseReset()`.
 Robot-relative velocity feedback must come from measured motion.
-~~See the [2027 guide](WPILIB_2027.md) for scheduling, events, tank direction,
-path defaults, endpoint behavior and telemetry.~~
+
 
 ### Rotation Override
 
@@ -107,14 +105,12 @@ FollowPathV2.overrideRotation(
 ### Command-Based Autos With Event Triggers
 
 Register event commands during robot setup using the matching adapter:
-~~`FollowPath.registerEventTrigger("intake", intakeCommand)` for v3~~, or
 `FollowPathV2.registerEventTrigger("intake", intakeCommand)` for v2. Commands are dispatched on
 the next scheduler cycle and can outlive the path.
 
-~~Use ordinary coroutine composition for v3.~~ `BLineCommandsV2` retains the
+`BLineCommandsV2` retains the
 proxy-based v2 composition helpers for autos whose events share mechanism
-requirements. ~~Your robot owns cancellation of dispatched events; see the
-[cleanup example](WPILIB_2027.md#event-commands).~~
+requirements.
 
 ### Field2d Visualization
 
@@ -124,11 +120,11 @@ drawing a BLine path directly as a connected field object:
 
 ```python
 from bline.field import BLineField
-from wpilib import Field2d
+from wpilib import Field2d, SmartDashboard
 
 field: Field2d = Field2d()
-# In robotPeriodic(), publish through your WPILib TelemetryTable:
-table.log("Field", field)
+# Publish once during robot setup; Field2d updates its NetworkTables data.
+SmartDashboard.putData("Field", field)
 
 # Draw a planned path once. BLine assigns a stable unique field object name for
 # this path instance and returns it if you want to inspect it.
@@ -163,9 +159,6 @@ These historical results are not validation of the new 2027 tank controller.
 Read the **[full white paper](https://docs.google.com/document/d/1Tc87YKWHtsEMEvmVDBD1Ww4e7vIUO2FyK3lwwuf-ZL4/edit?usp=sharing)**.
 
 ## Build From Source
-
-~~See [Contributing](CONTRIBUTING.md) for stable and beta branches, release
-promotion, and local worktrees.~~
 
 To install as an editable package (edits made to source files apply dynamically):
 

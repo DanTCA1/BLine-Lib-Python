@@ -7,15 +7,10 @@ from logging import Logger, getLogger
 from typing import TYPE_CHECKING, Final, Self, cast, final
 
 import wpimath
-from telemetry import TelemetryTable
 from wpilib import Timer
-from wpimath import (
-    ChassisVelocities,
-    PIDController,
-    Pose2d,
-    Rotation2d,
-    Translation2d,
-)
+from wpimath.controller import PIDController
+from wpimath.geometry import Pose2d, Rotation2d, Translation2d
+from wpimath.kinematics import ChassisSpeeds as ChassisVelocities
 
 from bline._utils import clamp
 from bline.following import (
@@ -55,14 +50,13 @@ class Follower:
     _NO_ACTIVE_ROTATION_INDEX: Final[int] = -1
     
     # Defaults to FPGA-backed time but is overridable in tests for deterministic simulation.
-    _timestampSupplier: staticmethod[[], float] = staticmethod(lambda: Timer.get_timestamp())
+    _timestampSupplier: staticmethod[[], float] = staticmethod(lambda: Timer.getTimestamp())
     
     _poseLoggingConsumer: Callable[[tuple[str, Pose2d]], None] = lambda _: None
     _translationListLoggingConsumer: Callable[[tuple[str, list[Translation2d]]], None] = lambda _: None
     _floatLoggingConsumer: Callable[[tuple[str, float]], None] = lambda _: None
     _booleanLoggingConsumer: Callable[[tuple[str, bool]], None] = lambda _: None
     
-    _telemetry: TelemetryTable | None = None
     _events: Final[Callable[[], FollowerSession.EventRun]]
     _eventExecution: FollowerSession.EventRun
     
@@ -71,28 +65,15 @@ class Follower:
     
     def _logFloat(self, name: str, value: float) -> None:
         type(self)._floatLoggingConsumer((name, value))
-        if self._telemetry is not None:
-            self._telemetry.log(name, value)
     
     def _logBoolean(self, name: str, value: bool) -> None:
         type(self)._booleanLoggingConsumer((name, value))
-        if self._telemetry is not None:
-            self._telemetry.log(name, value)
     
     def _logPose(self, name: str, value: Pose2d) -> None:
         type(self)._poseLoggingConsumer((name, value))
-        if self._telemetry is not None:
-            self._telemetry.log(name, value)
 
     def _logTranslations(self, name: str, value: list[Translation2d]) -> None:
         type(self)._translationListLoggingConsumer((name, value))
-        if self._telemetry is not None:
-            self._telemetry.log(name, value, element_type=Translation2d)
-    
-    def withTelemetry(self, telemetry: TelemetryTable | None) -> Self:
-        self._requireInactive()
-        self._telemetry = telemetry
-        return self
     
     @classmethod
     def overrideRotation(
@@ -112,8 +93,8 @@ class Follower:
     _rotationController: Final[PIDController]
     
     def _configureControllers(self) -> None:
-        self._rotationController.set_tolerance(math.radians(self._endRotationTolerance))
-        self._rotationController.enable_continuous_input(-math.pi, math.pi)
+        self._rotationController.setTolerance(math.radians(self._endRotationTolerance))
+        self._rotationController.enableContinuousInput(-math.pi, math.pi)
     
     @classmethod
     def setPoseLoggingConsumer(
@@ -148,7 +129,7 @@ class Follower:
         cls,
         supplier: Callable[[], float] | None
     ) -> None:
-        cls._timestampSupplier = staticmethod(supplier or (lambda: Timer.get_timestamp()))
+        cls._timestampSupplier = staticmethod(supplier or (lambda: Timer.getTimestamp()))
 
     _sourcePath: Final[Path]
     _initialized: bool = False
@@ -615,7 +596,7 @@ class Follower:
             targetRotationRad = tankTarget.heading
             self._currentRotationTargetRad = Rotation2d(targetRotationRad)
         
-        targetRotationRad = wpimath.angle_modulus(targetRotationRad)
+        targetRotationRad = wpimath.angleModulus(targetRotationRad)
         rotationPidOutput: float = (
             0
             if tankTarget is not None and not tankTarget.steer
@@ -624,7 +605,7 @@ class Follower:
                 targetRotationRad
             )
         )
-        rotationErrorRad: float = wpimath.angle_modulus(
+        rotationErrorRad: float = wpimath.angleModulus(
             targetRotationRad - currentPose.rotation().radians()
         )
         rawOmega: float = rotationPidOutput
@@ -712,7 +693,10 @@ class Follower:
                 outputOmega
             )
             self._robotRelativeSpeedsConsumer(robotRelative)
-            targetSpeeds = robotRelative.to_field_relative(currentPose.rotation())
+            targetSpeeds = ChassisVelocities.fromRobotRelativeSpeeds(
+                robotRelative,
+                currentPose.rotation()
+            )
             
         else:
             self._holonomicController = cast(
@@ -732,7 +716,10 @@ class Follower:
                 rotationOverrideBypassesConstraints
             )
             self._robotRelativeSpeedsConsumer(
-                targetSpeeds.to_robot_relative(currentPose.rotation())
+                ChassisVelocities.fromFieldRelativeSpeeds(
+                    targetSpeeds,
+                    currentPose.rotation()
+                )
             )
         
         if self._logCounter % 3 == 0:
@@ -886,7 +873,7 @@ class Follower:
             else self._rotationProgress.finalHeadingRadians()
         )
         atRotation: bool = (
-            abs(wpimath.angle_modulus(finalHeading - measuredHeading))
+            abs(wpimath.angleModulus(finalHeading - measuredHeading))
                 <= math.radians(self._endRotationTolerance)
         )
         finished: bool = (

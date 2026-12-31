@@ -21,36 +21,36 @@ class EventSchedulingCommand(Command):
         self._event_command = event_command
         self._state = state
         self._event_scheduled = False
-        self.add_requirements(drive_subsystem)
+        self.addRequirements(drive_subsystem)
 
     def execute(self) -> None:
         if not self._event_scheduled:
-            CommandScheduler.get_instance().schedule(self._event_command)
+            CommandScheduler.getInstance().schedule(self._event_command)
             self._event_scheduled = True
 
-    def is_finished(self) -> bool:
+    def isFinished(self) -> bool:
         return self._event_scheduled and self._state["event_ran"]
 
-    def runs_when_disabled(self) -> bool:
+    def runsWhenDisabled(self) -> bool:
         return True
 
 @pytest.fixture
 def scheduler():
-    sched = CommandScheduler.get_instance()
-    sched.cancel_all()
-    sched.clear_composed_commands()
+    sched = CommandScheduler.getInstance()
+    sched.cancelAll()
+    sched.clearComposedCommands()
     sched.enable()
     yield sched
-    sched.cancel_all()
-    sched.clear_composed_commands()
+    sched.cancelAll()
+    sched.clearComposedCommands()
     sched.enable()
 
 def requiring_command(subsystem: Subsystem) -> Command:
-    return cmd.run(lambda: None, subsystem).ignoring_disable(True)
+    return cmd.run(lambda: None, subsystem).ignoringDisable(True)
 
 
 def runOnceDisabled(action: Callable[[], None], *requirements: Subsystem) -> Command:
-    return cmd.run_once(action, *requirements).ignoring_disable(True)
+    return cmd.runOnce(action, *requirements).ignoringDisable(True)
 
 
 def runSchedulerUntil(
@@ -70,21 +70,21 @@ def testSequenceDoesNotInheritChildRequirements():
     subsystem = SubsystemTest()
     command = BLineCommandsV2.sequence(requiring_command(subsystem))
     assert (
-        len(command.get_requirements()) == 0
+        len(command.getRequirements()) == 0
     ), "Sequence should only see proxy requirements"
 
 def testRepeatingSequenceDoesNotInheritChildRequirements():
     subsystem = SubsystemTest()
     command = BLineCommandsV2.repeating_sequence(requiring_command(subsystem))
     assert (
-        len(command.get_requirements()) == 0
+        len(command.getRequirements()) == 0
     ), "Repeating sequence should only see proxy requirements"
 
 def testParallelDoesNotInheritChildRequirements():
     subsystem = SubsystemTest()
     command = BLineCommandsV2.parallel(requiring_command(subsystem))
     assert (
-        len(command.get_requirements()) == 0
+        len(command.getRequirements()) == 0
     ), "Parallel should only see proxy requirements"
 
 def testParallelAcceptsChildrenWithSameRequirement():
@@ -93,14 +93,14 @@ def testParallelAcceptsChildrenWithSameRequirement():
         requiring_command(subsystem), requiring_command(subsystem)
     )
     assert (
-        len(command.get_requirements()) == 0
+        len(command.getRequirements()) == 0
     ), "Parallel should only see proxy requirements"
 
 def testRaceDoesNotInheritChildRequirements():
     subsystem = SubsystemTest()
     command = BLineCommandsV2.race(requiring_command(subsystem))
     assert (
-        len(command.get_requirements()) == 0
+        len(command.getRequirements()) == 0
     ), "Race should only see proxy requirements"
 
 def testDeadlineDoesNotInheritChildRequirements():
@@ -110,7 +110,7 @@ def testDeadlineDoesNotInheritChildRequirements():
         requiring_command(subsystem)
     )
     assert (
-        len(command.get_requirements()) == 0
+        len(command.getRequirements()) == 0
     ), "Deadline should only see proxy requirements"
 
 def testEitherDoesNotInheritChildRequirements():
@@ -121,7 +121,7 @@ def testEitherDoesNotInheritChildRequirements():
         lambda: True
     )
     assert (
-        len(command.get_requirements()) == 0
+        len(command.getRequirements()) == 0
     ), "Conditional command should only see proxy requirements"
 
 def testSelectDoesNotInheritChildRequirements():
@@ -136,7 +136,7 @@ def testSelectDoesNotInheritChildRequirements():
         lambda: "a"
     )
     assert (
-        len(command.get_requirements()) == 0
+        len(command.getRequirements()) == 0
     ), "Select command should only see proxy requirements"
 
 def testDeferKeepsExplicitRequirementsAndDoesNotInheritSuppliedCommandRequirements():
@@ -147,10 +147,10 @@ def testDeferKeepsExplicitRequirementsAndDoesNotInheritSuppliedCommandRequiremen
         explicitSubsystem
     )
     assert (
-        {explicitSubsystem} == command.get_requirements()
+        {explicitSubsystem} == command.getRequirements()
     ), "Defer should keep explicit requirements"
     assert (
-        command.get_requirements() != suppliedSubsystem
+        command.getRequirements() != suppliedSubsystem
     ), "Defer should not inherit supplied command requirements"
 
 def testDeferredProxyDoesNotDeclareRequirements():
@@ -159,7 +159,7 @@ def testDeferredProxyDoesNotDeclareRequirements():
         lambda: requiring_command(subsystem)
     )
     assert (
-        len(command.get_requirements()) == 0
+        len(command.getRequirements()) == 0
     ), "Deferred proxy should not declare supplied requirements"
 
 def testRawSequenceIsInterruptedByEventCommandRequirementConflict(scheduler):
@@ -194,7 +194,7 @@ def testRawSequenceIsInterruptedByEventCommandRequirementConflict(scheduler):
         not eventRanState["post_ran"]
     ), "Raw sequence should be canceled before the post-path command"
     assert (
-        not scheduler.is_scheduled(auto)
+        not scheduler.isScheduled(auto)
     ), "Raw sequence should no longer be scheduled"
 
 def testBLineSequenceAllowsEventCommandToUseSubsystemFromEarlierAndLaterChildren(scheduler):
@@ -229,7 +229,7 @@ def testBLineSequenceAllowsEventCommandToUseSubsystemFromEarlierAndLaterChildren
         eventRanState["post_ran"]
     ), "Raw sequence should be canceled before the post-path command"
     assert (
-        scheduler.is_scheduled(auto)
+        scheduler.isScheduled(auto)
     ), "Raw sequence should no longer be scheduled"
 
 def testEitherRunsSelectedProxiedBranch(scheduler):
@@ -286,7 +286,7 @@ def testDeferRunsSuppliedProxiedCommand(scheduler):
         ),   
     )
     
-    scheduler.schedule(command.ignoring_disable(True))
+    scheduler.schedule(command.ignoringDisable(True))
     runSchedulerUntil(scheduler, lambda: eventRanState["event_ran"], 10)
     
     assert (
@@ -304,7 +304,7 @@ def testDeferredProxyRunsSuppliedCommand(scheduler):
         )
     )
     
-    scheduler.schedule(command.ignoring_disable(True))
+    scheduler.schedule(command.ignoringDisable(True))
     runSchedulerUntil(scheduler, lambda: eventRanState["event_ran"], 10)
     
     assert (

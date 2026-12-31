@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 from typing import Final, cast, final
 
-from wpimath import Pose2d, Translation2d
+from wpimath.geometry import Pose2d, Translation2d
 
 from bline._utils import clamp
 from bline.path import (

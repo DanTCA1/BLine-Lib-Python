@@ -10,7 +10,7 @@ from pathlib import Path as FilePath
 from typing import TYPE_CHECKING, Final, cast, overload
 
 import wpilib
-from wpimath import Rotation2d, Translation2d
+from wpimath.geometry import Rotation2d, Translation2d
 from wpiutil import json as jsonType
 
 from bline.path import (
@@ -57,7 +57,7 @@ _FALLBACK_GLOBAL_CONSTRAINTS: Final[DefaultGlobalConstraints] = (
 
 def projectRoot() -> FilePath:
     try:
-        return FilePath(wpilib.get_deploy_directory()) / "autos"
+        return FilePath(wpilib.getDeployDirectory()) / "autos"
     except Exception:  # noqa: BLE001
         # Allows unit tests or desktop environments 
         # that don't include camera server classes.

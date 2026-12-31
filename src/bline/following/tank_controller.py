@@ -3,7 +3,8 @@ from dataclasses import dataclass
 from typing import final
 
 import wpimath
-from wpimath import ChassisVelocities, Pose2d
+from wpimath.geometry import Pose2d
+from wpimath.kinematics import ChassisSpeeds as ChassisVelocities
 
 from bline.following import TankRateLimiter
 from bline.path import DriveDirection
@@ -40,7 +41,7 @@ class TankController:
         if atFinalPosition:
             heading: float = finalHeading or pose.rotation().radians()
             steer: bool = abs(
-                wpimath.angle_modulus(heading - pose.rotation().radians())
+                wpimath.angleModulus(heading - pose.rotation().radians())
             ) > headingTolerance
             return self.Target(0, heading, steer, True)
         
@@ -57,7 +58,7 @@ class TankController:
         )
         alignment: float = max(
             0.0,
-            math.cos(wpimath.angle_modulus(heading - pose.rotation().radians()))
+            math.cos(wpimath.angleModulus(heading - pose.rotation().radians()))
         )
         
         return self.Target(

@@ -25,7 +25,7 @@ limited: ChassisVelocities = HolonomicRateLimiter.limit(
 
 import math
 
-from wpimath import ChassisVelocities
+from wpimath.kinematics import ChassisSpeeds as ChassisVelocities
 
 from bline._utils import clamp
 
