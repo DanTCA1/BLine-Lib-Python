@@ -464,16 +464,22 @@ class Path:
             and isinstance(self._pathElements[0], (Waypoint, TranslationTarget))
         )
     
-    def getDefaultGlobalConstraints(self) -> DefaultGlobalConstraints:
+    @classmethod
+    def getDefaultGlobalConstraints(cls) -> DefaultGlobalConstraints:
         """
         Gets a copy of the current default global constraints.
 
         Returns:
             A copy of the default global constraints
+        Raises:
+            RuntimeException if the default global constraints have not been loaded yet
         """
+        if cls._defaultState is None:
+            raise RuntimeError("Default global constraints have not been loaded yet")
+        
         return cast(
             DefaultGlobalConstraints,
-            self._defaultState.constraints
+            cls._defaultState.constraints
         ).copy()
 
     @classmethod
